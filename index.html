@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d131c"><title>Flux · Steam cracker V5</title>
+<meta name="theme-color" content="#0d131c"><title>Flux · Steam cracker V6</title>
 <style>
 :root{color-scheme:dark;--bg:#0c121b;--panel:#101721;--raised:#192331;--edge:#273242;--muted:#96a7ba;--white:#ecf2fa;--accent:#4fe1c1;--red:#ff877e;--left:clamp(259px,19.6vw,310px);--right:clamp(296px,22.5vw,355px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#344152 transparent}
@@ -542,6 +542,17 @@ table.mini tbody tr:last-child td{border-top:1px solid #45566b;font-weight:620;c
   #tools button:has(>.cap){flex-direction:column;gap:1px;padding:4px 3px}
   #tools .cap{display:block;font-size:9px;line-height:11px;font-weight:500;letter-spacing:.1px}
 }
+
+/* ========= V6: plant basis, utilisation, heat lens and card depths ========= */
+#modeSeg{margin-bottom:9px;padding:2px}
+#modeSeg button{font-size:11.5px;padding:4px 6px}
+#ledger .heatKey{display:grid;gap:3px;min-width:min(250px,70cqw)}
+.heatBar{display:block;height:7px;border-radius:4px}
+.heatTicks{display:flex;justify-content:space-between}
+.depthSeg{flex:none;margin:0 13px 7px;padding:2px}
+.depthSeg button{font-size:11.5px;padding:3px 4px}
+@container (max-height:315px){.depthSeg{display:none}}
+@container (max-height:645px){.depthSeg{margin:0 8px 5px}}
 </style>
 </head>
 <body>
@@ -579,9 +590,12 @@ table.mini tbody tr:last-child td{border-top:1px solid #45566b;font-weight:620;c
 <div class="seg" id="feeds"><button title="Ethane (1)">Ethane</button><button title="Propane (2)">Propane</button><button title="Naphtha (3)">Naphtha</button></div>
 <div id="blendBox" hidden><div class="between"><small>Mix with</small><select id="second" aria-label="Second feed"></select></div><input type="range" id="mix" aria-label="Second feed percent" min="0" max="100" value="30"><div class="ends" id="shares"></div></div></div>
 <div class="control"><div class="between"><label for="severity">Cracking severity</label><span class="readout" id="sevRead"></span></div>
-<input type="range" id="severity" min="-100" max="100" step="1" value="0"><div class="ends"><span>Low</span><span id="ratio"></span><span>High</span></div></div>
-<div class="control"><div class="between"><label for="capacity">Ethylene capacity</label><span class="readout" id="capRead"></span></div>
-<input type="range" id="capacity" min="500" max="2000" step="10" value="1500"><div class="ends"><span>500</span><span>2,000 kta</span></div></div>
+<input type="range" id="severity" min="-100" max="100" step="1" value="0"><div class="ends"><span>Low · propylene</span><span id="ratio"></span><span>High · ethylene</span></div></div>
+<div class="control"><div class="between"><label for="capacity" id="capLabel">Ethylene capacity</label><span class="readout" id="capRead"></span></div>
+<div class="seg" id="modeSeg" role="group" aria-label="What the plant holds fixed"><button data-mode="ethylene" title="Hold ethylene output fixed. Feed intake follows the feedstock.">Fixed ethylene</button><button data-mode="feed" title="Hold fresh feed intake fixed. Ethylene output follows the feedstock.">Fixed feed</button></div>
+<input type="range" id="capacity" min="500" max="2000" step="10" value="1500"><div class="ends"><span>500</span><span id="capMax">2,000 kta</span></div></div>
+<div class="control"><div class="between"><label for="util">Utilisation</label><span class="readout" id="utilRead"></span></div>
+<input type="range" id="util" min="50" max="100" step="1" value="100"><div class="ends"><span>50%</span><span>100%</span></div></div>
 </div>
 <details open><summary><h2 class="heading"><i data-i="tag"></i>Prices</h2><i data-i="down"></i></summary>
 <div class="content"><div class="note">Placeholder prices · illustrative only</div><div id="prices"></div></div></details>
@@ -600,7 +614,7 @@ table.mini tbody tr:last-child td{border-top:1px solid #45566b;font-weight:620;c
 <div class="pop float" hidden id="views"><button>Overview</button><button>Furnace row</button><button>Separation</button><button>Storage</button><button>Compression</button><button>Cold section</button><button id="unitTour" style="border-top:1px solid var(--edge)">Unit by unit tour</button><button id="indexBtn" style="color:var(--accent)">Unit directory</button></div>
 </div>
 <div class="cluster">
-<div class="cluster float"><button class="on" id="flowBtn" aria-label="Toggle flows" title="Toggle flows"><i data-i="flow"></i><span class="optional">Flows</span><small class="cap">Flows</small></button><button id="labels" class="on" aria-label="Toggle labels" title="Toggle labels"><i data-i="tag"></i><span class="optional">Labels</span><small class="cap">Labels</small></button><button id="lens" aria-pressed="false" aria-label="Money lens" aria-keyshortcuts="L" title="Money lens: pipe width shows dollars per hour (L)"><i data-i="cost"></i><span class="optional">Money</span><small class="cap">Lens</small></button></div>
+<div class="cluster float"><button class="on" id="flowBtn" aria-label="Toggle flows" title="Toggle flows"><i data-i="flow"></i><span class="optional">Flows</span><small class="cap">Flows</small></button><button id="labels" class="on" aria-label="Toggle labels" title="Toggle labels"><i data-i="tag"></i><span class="optional">Labels</span><small class="cap">Labels</small></button><button id="lens" aria-pressed="false" aria-label="Lens: Mass. Press to change." aria-keyshortcuts="L" title="Lens: pipes show tons per hour (L to change)"><i data-i="scale"></i><span class="optional">Mass</span><small class="cap">Mass</small></button></div>
 <button class="float" id="tour" aria-label="Start lesson" title="Five-minute lesson (T)"><i data-i="play"></i>Lesson<small class="cap">Lesson</small></button>
 <button class="float mobile" id="mobR" aria-label="Economics"><i data-i="chart"></i><span>Economics</span><small class="cap">Money</small></button>
 <button class="float restore" id="openR" aria-label="Show economics" hidden><i data-i="chart"></i></button>
@@ -676,16 +690,19 @@ const Model = (() => {
   // Slot 10 is the gross furnace fuel duty in MMBtu per ton of feed. It is
   // charged at the gas price in slot 9, so a gas move reaches both the
   // offgas credit and the fuel bill. Default equals 48 USD/t at 3.5 USD/MMBtu.
-  const prices=[220,410,570,950,870,1150,480,645,420,3.5*gasHeat,48/3.5,26,9,80];
-  const maxima=[700,1100,1300,2000,2000,3000,1500,1500,1200,15*gasHeat,40,180,90,350];
+  const prices=[220,410,570,950,870,1150,480,645,420,3.5*gasHeat,48/3.5,26,9,120];
+  const maxima=[700,1100,1300,2000,2000,3000,1500,1500,1200,15*gasHeat,40,180,90,400];
   function display(i,us){
     if(i===10)return {unit:'MMBtu/t',k:1};
+    if(i===13)return {unit:'$mm/y',k:1}; // a yearly sum, whatever the output
     if(!us)return {unit:'$/t',k:1};
     if(i===9)return {unit:'$/MMBtu',k:1/gasHeat};
     if(i<2)return {unit:'¢/gal',k:100*lbGal[i]/lb};
     return {unit:'¢/lb',k:100/lb};
   }
-  const defaults=()=>({a:0,b:2,blend:false,mix:30,severity:0,capacity:1500,
+  // mode holds either ethylene output or fresh feed intake fixed. Both are
+  // kta at full utilisation. The default feed intake is the ethane case.
+  const defaults=()=>({a:0,b:2,blend:false,mix:30,severity:0,capacity:1500,mode:'ethylene',feedCap:1875,util:100,
     prices:[...prices],yields:yields.map(r=>[...r])});
   function weights(s){
     const second=s.blend?s.mix/100:0;
@@ -705,17 +722,28 @@ const Model = (() => {
   const recycle2=[.45,.09,.06],recycle3=[.005,.24,.035];
   function solve(s,w=weights(s)){
     const p=s.prices, mixed=a=>sum(w.map((x,i)=>x*a[i]));
-    const rows=s.yields.map(row=>slate(row,s.severity/100));
+    const sev=s.severity/100;
+    const rows=s.yields.map(row=>slate(row,sev));
     const y=products.map((_,j)=>mixed(rows.map(row=>row[j]))/100);
-    const tons=s.capacity*1000, feed=tons/hours/y[2], q=y.map(v=>v*feed);
-    const r2=feed*mixed(recycle2),r3=feed*mixed(recycle3);
+    // Output follows ethylene capacity or fresh feed intake, then utilisation.
+    const util=(s.util??100)/100;
+    const tons=(s.mode==='feed'?s.feedCap*1000*y[2]:s.capacity*1000)*util, feed=tons/hours/y[2], q=y.map(v=>v*feed);
+    // Severity also moves per-pass conversion. Recycle falls by a quarter at
+    // maximum severity and rises by a quarter at minimum.
+    const turn=1-.25*sev, back=mixed(recycle2)+mixed(recycle3);
+    const r2=feed*mixed(recycle2)*turn,r3=feed*mixed(recycle3)*turn;
     // Fuel value is a credit. Purchased-equivalent gross furnace duty is
     // charged separately. No offgas is counted twice as a fuel saving.
     const values=[p[9]*hydrogenHeat/gasHeat,p[9],...p.slice(3,9)];
     const rev=y.map((v,i)=>v*values[i]/y[2]); // USD/t ethylene
     const credit=sum(rev.filter((_,i)=>i!==2));
-    const fuel=p[10]*p[9]/gasHeat; // USD per ton of feed
-    const raw=mixed(p)/y[2], variable=(fuel+p[11]+p[12])/y[2], fixed=p[13];
+    // Fuel follows what passes through the coils. Hotter firing adds 6% at
+    // maximum severity, and having less recycle to reheat takes some back.
+    // Both factors are 1 at base severity.
+    const through=(1+back*turn)/(1+back);
+    const fuel=p[10]*(1+.06*sev)*through*p[9]/gasHeat; // USD per ton of fresh feed
+    // Fixed cash cost is a yearly sum spread over the ethylene actually made.
+    const raw=mixed(p)/y[2], variable=(fuel+p[11]+p[12])/y[2], fixed=p[13]*1e6/tons;
     const net=raw+variable+fixed-credit, margin=p[3]-net;
     const annual=margin*tons/1e6, perFeed=margin*y[2];
     // Directed stream ledger. -1 is the complex boundary. Utility mass
@@ -735,7 +763,7 @@ const Model = (() => {
     route(1,2,'Cracked gas',total,'hot',q);
     // Only the naphtha train sees primary fractionation. Recover residual
     // gas-feed liquids in the water-quench section as pooled condensate.
-    const oilTrain=w[2]*feed*(1+recycle2[2]+recycle3[2]);
+    const oilTrain=w[2]*feed*(1+(recycle2[2]+recycle3[2])*turn);
     const bottom=w[2]*feed*rows[2][7]/100;
     const heavy=rows[2].map(v=>w[2]*feed*v/100);
     route(2,3,'Naphtha effluent',oilTrain,'hot',heavy);
@@ -771,8 +799,10 @@ const Model = (() => {
     route(16,17,'Fuel oil',fo,7,only(7,fo));
     q.slice(2).forEach((v,i)=>route(17,-1,products[i+2],v,i+2,only(i+2,v)));
     edges.forEach(l=>{if(Math.abs(l.t)<1e-8)l.t=0});
+    // Coil outlet runs hotter at high severity. All other temperatures are fixed.
+    edges.forEach((l,i)=>l.T=temps[i]+(i===4?25*sev:0));
     const balances=units.map((_,j)=>sum(edges.map(l=>(l.b===j?l.t:0)-(l.a===j?l.t:0))));
-    return {w,y,q,feed,tons,r2,r3,rev,credit,raw,fuel,variable,fixed,net,breakeven:net,margin,annual,perFeed,
+    return {w,y,q,feed,tons,util,recycleShare:(r2+r3)/(feed+r2+r3),r2,r3,rev,credit,raw,fuel,variable,fixed,net,breakeven:net,margin,annual,perFeed,
       ratio:y[3]/y[2],edges,balances,error:Math.max(Math.abs(sum(q)-feed),...balances.map(Math.abs))/feed};
   }
   function sensitivity(s,w=weights(s)){
@@ -782,6 +812,57 @@ const Model = (() => {
       return {name,i,lo:change(.8),hi:change(1.2)};
     }).filter(d=>Math.abs(d.hi)>1e-9||Math.abs(d.lo)>1e-9).sort((a,b)=>Math.abs(b.hi)-Math.abs(a.hi));
   }
+  // Representative stream temperatures in deg C, in ledger order. They colour
+  // the heat lens and are for orientation only.
+  const temps=[25,25,25,60,850,400,400,110,200,80,40,40,40,15,-160,-130,-35,-20,40,-30,20,
+    70,45,40,50,100,45,110,40,40,60,80,-100,25,25,25,25,60];
+  // Why each unit exists, in plain words, then what it means for the margin.
+  const plain=[
+    'Keeps a few days of feed on hand so the furnaces never run dry.',
+    'Heat breaks large molecules into small, valuable ones. This is where the product is made.',
+    'Cools the gas in a fraction of a second to stop the reaction, and turns that heat into steam.',
+    'Liquid feeds leave heavy oil behind. It is cooled and taken out here before it fouls what follows.',
+    'A shower of water cools the gas to near room temperature and condenses steam and gasoline out of it.',
+    'Squeezes the gas so it can be turned into liquid further on. It is the largest machine on the site.',
+    'Scrubs out acid gases and every trace of water, which would freeze solid in the cold section.',
+    'Chills the gas until all but the lightest parts turn liquid. Hydrogen and methane leave as fuel.',
+    'A tall still that separates two-carbon molecules from everything heavier.',
+    'Removes a trace impurity that would spoil the ethylene for the plants that buy it.',
+    'Separates ethylene, the main product, from ethane, which goes back to be cracked again.',
+    'Separates three-carbon molecules from the heavier four-carbon and gasoline cut.',
+    'Separates propylene, the second product, from propane, which goes back to the furnaces.',
+    'Separates the four-carbon cut from the gasoline-like liquid.',
+    'Pulls out butadiene, the starting point for synthetic rubber, using a solvent.',
+    'Stabilises the gasoline-like by-product so it can be stored and sold.',
+    'Cools the heaviest leftover oil so it can be pumped to a tank.',
+    'Holds finished products until a pipeline, ship or truck takes them away.',
+    'A safety valve for the whole plant. If pressure rises, gas is burned here instead of released.',
+    'Cools the water that carries waste heat away from the process.',
+    'The roads of the plant. They carry every stream from one unit to the next.'
+  ];
+  const trade=[
+    'Feed is the largest cost on the site. Storage lets the plant buy on price, not on need.',
+    'Yield is set here. Each point of ethylene yield changes how much feed every ton of product needs.',
+    'The steam raised here helps drive the compressors, which holds down the fuel bill.',
+    'Only liquid feeds use it. On ethane or propane it stands idle while its fixed cost remains.',
+    'Recovers most of the pygas, a by-product that matters a great deal on naphtha.',
+    'Its size limits how much gas, and so how much feed, the plant can run.',
+    'Nothing is sold from here, but an upset stops the cold section and with it every sale.',
+    'Hydrogen and methane leave here valued as fuel, so their credit moves with the gas price.',
+    'Sets the split between the ethylene side and the heavier co-product side.',
+    'Protects product quality. Ethylene outside specification is hard to sell.',
+    'Most of the revenue leaves here. Unconverted ethane returns to be cracked at no extra feed cost.',
+    'Sends material towards propylene or towards the C4 and gasoline pool.',
+    'Propylene is the largest co-product credit on propane, and close to it on naphtha.',
+    'Feeds butadiene extraction and the pygas pool.',
+    'At the default prices butadiene is the dearest product per ton, in small volume.',
+    'Turns a raw by-product into a gasoline and aromatics stream that can be sold.',
+    'The lowest-priced product. On gas feeds there is almost none.',
+    'Stock separates production from sales, at the cost of money tied up in tanks.',
+    'Flared gas is lost product. In steady running only the pilot burns.',
+    'Cooling is part of the utility cost charged on every ton of feed.',
+    'Nothing is made here, but every dollar on the site travels through it.'
+  ];
   // Representative conditions for orientation only, never controller setpoints.
   const units=[
     ['Feed storage','Pressurized spheres hold light feeds and floating-roof tanks buffer naphtha.','Refrigerated / pressurized gas feeds · near-ambient naphtha'],
@@ -806,7 +887,7 @@ const Model = (() => {
     ['Cooling tower','Evaporative cooling rejects heat from the circulating utility water.','25–35 °C supply water'],
     ['Pipe racks','Elevated supports carry process lines and utility headers across the complex.','Multiple services · no mass inventory']
   ];
-  return {feeds,products,hours,names,maxima,display,defaults,weights,solve,sensitivity,units,sum};
+  return {feeds,products,hours,names,maxima,display,defaults,weights,solve,sensitivity,units,plain,trade,sum};
 })();
 </script>
 <script>/*
@@ -1112,10 +1193,12 @@ function makePlant(){
   const mobileGPU=matchMedia('(pointer:coarse)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
   const maxDensity=mobileGPU?1.58:1.85;
   let quality=1,previousFrame=0,windowCount=0,late=0,goodWindows=0;
+  const viewport={value:new T.Vector2(1,1)}; // drawing buffer size, for screen-space dusk
   function setResolution(w,h){
     const density=Math.min(devicePixelRatio||1,maxDensity,Math.sqrt((mobileGPU?1650000:3550000)/Math.max(w*h,1)));
     renderer.setPixelRatio(Math.max(.7,density*quality));
     renderer.setSize(w,h,false);
+    renderer.getDrawingBufferSize(viewport.value);
   }
   function adapt(now){
     // A slow window gets a lower backing resolution. Allow time for recovery
@@ -1275,6 +1358,11 @@ function makePlant(){
       float spillWeight=.18+.82*max(0.,dot(nw,normalize(toFire+vec3(.0001))));
       float halo=exp(-.16*abs(f.y*f.y)-.205*abs(f.z*f.z)-.55*dx*dx);
       outgoingLight+=vec3(1.,.215,.036)*spillWeight*fade*halo*(.16+.41*uHeat)*(vSite.z < -8.30 && vSite.y>1.25?.22:1.);
+      // Wet asphalt in front of the row carries a streaked reflection of the fireboxes.
+      if(vFinish>2.5&&vFinish<3.5){
+        float reach=exp(-.12*max(0.,f.z))*step(0.,f.z+.4);
+        outgoingLight+=vec3(1.,.3,.07)*reach*fade*(.035+.13*uHeat)*(.55+1.3*max(0.,tex.g+.15));
+      }
       #include <opaque_fragment>
     `);
   };
@@ -1640,10 +1728,11 @@ function makePlant(){
   // Yard plane with a derivative-filtered engineering grid. Keep the
   // immediate outline clean and let the grid recede into distant haze.
   const ground=new T.Mesh(new T.PlaneGeometry(900,900).rotateX(-pi/2),new T.ShaderMaterial({
+    uniforms:{uView:viewport},
     vertexShader:`varying vec3 p;void main(){
       p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
-    fragmentShader:`varying vec3 p;void main(){
+    fragmentShader:`varying vec3 p;uniform vec2 uView;void main(){
       vec2 g=p.xz/3.;
       vec2 fw=max(fwidth(g),vec2(.0001));
       vec2 grid=abs(fract(g-.5)-.5)/fw;
@@ -1652,6 +1741,12 @@ function makePlant(){
       float falloff=exp(-dist*.031);
       vec3 base=mix(vec3(.0035,.006,.013),vec3(.012,.023,.041),falloff);
       base+=vec3(.009,.016,.028)*line*smoothstep(0.,4.,dist)*falloff*(.35+.65*exp(-length(p.xz)*.012));
+      // Blue hour. Ground far up the screen lifts to indigo, then to a warm
+      // band, which reads as a horizon without leaving the orthographic view.
+      float up=gl_FragCoord.y/uView.y;
+      float far=smoothstep(.42,.98,up)*smoothstep(1.,22.,dist);
+      vec3 dusk=mix(vec3(.018,.034,.078),vec3(.11,.058,.06),smoothstep(.74,1.,up));
+      base=mix(base,dusk,far*.9);
       gl_FragColor=vec4(base,1.);
       #include <colorspace_fragment>
     }`
@@ -1929,6 +2024,40 @@ function makePlant(){
     cyl(x,1.11,z,.044,1.92,iron);lamp(x,2.11,z);box(x,2.23,z,.29,.07,.28,dark);
   }
 
+  // People and vehicles give the eye a measure. A figure stands 0.72 units
+  // tall, which puts the handrails and ladders at about 2.4 m per unit. They
+  // join the existing instanced batches, so they add no draw calls.
+  owner=-1;
+  function person(x,y,z,vest=0xff8a2a){
+    cyl(x,y+.16,z,.062,.32,0x26364a);
+    cyl(x,y+.45,z,.082,.27,vest);
+    shape('ball',x,y+.66,z,.068,.068,.068,0xf1ede4);
+  }
+  const lime=0xe8e04a;
+  for(const [x,y,z,vest] of [
+    [-14.2,4.18,-8.13],[-9.1,4.18,-8.13,lime],[-12,1.06,-8.02],          // furnace walkways
+    [10.45,1.11,-12.15],[13.85,1.11,-12.15,lime],                       // compressor gallery
+    [1.47,16.19,-3.53],                                                 // top of the C2 splitter
+    [-6.2,.11,11.3],[-17,.11,10.2,lime],[8.2,.11,1.95],                 // yard
+    [-22.4,.29,-13.6],[25.6,.29,.3],                                    // flare and cold box
+    [16.6,.11,18.2],[17.4,.11,18.35,lime],[-28.8,.11,-10.4]             // beside the vehicles
+  ])person(x,y,z,vest);
+  // Road tanker heading along +x: cab, chassis, tank and three axles.
+  function tanker(x,z){
+    box(x+2.05,.78,z,.95,.98,1.02,0xd8dde2);box(x+2.3,.92,z,.3,.4,.94,0x1c2a3a);
+    box(x-.25,.42,z,4.9,.14,.86,dark);
+    beam([x-2.55,1.07,z],[x+1.3,1.07,z],.52,0xb9c4cc);
+    for(const end of [-2.55,1.3])shape('ball',x+end,1.07,z,.2,.52,.52,0xb9c4cc);
+    for(const a of [-2.1,-1.35,1.9])for(const s of [-1,1])beam([x+a,.33,z+s*.34],[x+a,.33,z+s*.5],.22,0x10161f);
+  }
+  tanker(17.1,19.55);
+  // Site pickup on the west road, heading along +z.
+  function pickup(x,z){
+    box(x,.5,z,.86,.36,2.1,0xe9edf0);box(x,.86,z+.25,.8,.38,.9,0xe9edf0);box(x,.9,z+.25,.84,.2,.7,0x1c2a3a);
+    for(const a of [-.68,.68])for(const s of [-1,1])beam([x+s*.3,.3,z+a],[x+s*.46,.3,z+a],.2,0x10161f);
+  }
+  pickup(-28.95,-12.4);
+
   const glowGeo=new T.BufferGeometry();
   glowGeo.setAttribute('position',new T.Float32BufferAttribute(glows.flatMap(g=>g.slice(0,3)),3));
   glowGeo.setAttribute('color',new T.Float32BufferAttribute(glows.flatMap(g=>new T.Color(g[3]).toArray()),3));
@@ -1997,27 +2126,34 @@ function makePlant(){
   // Instanced pitched blades and a single draw call for the cooling bank vapor.
   const blades=new T.InstancedMesh(new T.BoxGeometry(1,.075,.26),new T.MeshPhongMaterial({color:0x9eaebc}),fanSites.length*6);
   blades.frustumCulled=false;scene.add(blades);
-  const vaporSources=[];
+  // Steam first, so a slow phone trims cooling puffs and keeps the steam: the
+  // drums above the transfer line exchangers, then the quench tower top.
+  const vaporSources=[],vaporSizes=[];
+  for(const [x,y,z] of [[-.5,3.9,-11.6],[-.5,3.9,-8.4],[5,9.9,-12]]){
+    for(let n=0;n<3;n++){vaporSources.push(x,y,z,n/3+(x-z)*.137);vaporSizes.push(.4)}
+  }
   for(const [x,y,z] of fanSites){
-    for(let n=0;n<5;n++)vaporSources.push(x,y,z,n*.2+(x+z)*.103);
+    for(let n=0;n<5;n++){vaporSources.push(x,y,z,n*.2+(x+z)*.103);vaporSizes.push(1)}
   }
   const vaporSheet=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));
   vaporSheet.setAttribute('plume',new T.InstancedBufferAttribute(new Float32Array(vaporSources),4));
+  vaporSheet.setAttribute('size',new T.InstancedBufferAttribute(new Float32Array(vaporSizes),1));
   vaporSheet.instanceCount=vaporSources.length/4;
   const vapor=new T.Mesh(vaporSheet,new T.ShaderMaterial({
     transparent:true,depthWrite:false,uniforms:effects,
     vertexShader:`
       uniform float uClock,uHeat;
       attribute vec4 plume;
+      attribute float size;
       varying vec2 vUV;
       varying float age,seed;
       void main(){
         vUV=uv;seed=plume.w;
         age=fract(seed+uClock*(.157+.042*uHeat));
         vec3 c=plume.xyz;
-        c+=vec3(3.2*age*age+.32*sin(age*5.+seed*22.),.24+age*(4.5+2.35*uHeat),-.81*age+.3*cos(age*8.+seed*19.));
+        c+=size*vec3(3.2*age*age+.32*sin(age*5.+seed*22.),.24+age*(4.5+2.35*uHeat),-.81*age+.3*cos(age*8.+seed*19.));
         vec4 p=modelViewMatrix*vec4(c,1.);
-        p.xy+=position.xy*vec2(2.5+3.2*age,2.3+3.*age);
+        p.xy+=position.xy*vec2(2.5+3.2*age,2.3+3.*age)*size;
         gl_Position=projectionMatrix*p;
       }`,
     fragmentShader:`
@@ -2217,7 +2353,7 @@ function makePlant(){
     varying float s;
     uniform vec3 tint;
     uniform float pixelWorld;
-    uniform float emphasis, clock, density, age, changed, start, duration, len, preview, hold;
+    uniform float emphasis, clock, density, age, changed, start, duration, len, preview, hold, thermal;
     void main(){
       vec3 n=normalize(N);
       float face=max(0.,n.z);
@@ -2240,6 +2376,13 @@ function makePlant(){
       c+=edge*intensity*sleeve*(streak*(tint*.88+.036)+band*(.22+.47*tint)+tint*pin*.63);
       c=mix(vec3(.018,.033,.052),c,focus);
       c+=sleeve*(tint*1.28+.24)*pulse*(.48+.52*edge);
+      // Heat lens: frost glints on sub-zero lines and a slow glow on hot ones.
+      if(thermal<0.){
+        float grain=fract(sin(dot(floor(vec2(s*31.,face*7.)),vec2(12.9898,78.233)))*43758.5453);
+        c+=-thermal*sleeve*edge*(.09*crown+.3*step(.9,grain))*vec3(.8,.93,1.);
+      }else if(thermal>0.){
+        c+=thermal*thermal*sleeve*edge*tint*(.3+.12*sin(s*2.4-clock*2.2));
+      }
       float alpha=1.;
       if(preview>.5){
         // Dashed centerline where equipment occludes an inspected route.
@@ -2269,7 +2412,7 @@ function makePlant(){
     const [start,end]=timing[i],link=result.edges[i];
     const uniforms={hold:{value:0},clock:flowTime,age:changeAge,pixelWorld,tint:{value:new T.Color(colors[link.color])},
       radius:{value:0},density:{value:0},len:{value:length},emphasis:{value:0},changed:{value:0},
-      start:{value:start},duration:{value:end-start},preview:{value:0}};
+      start:{value:start},duration:{value:end-start},preview:{value:0},thermal:{value:0}};
     const surface=new T.ShaderMaterial({uniforms,vertexShader:pipeVertex,fragmentShader:pipeFragment});
     const tracer=new T.ShaderMaterial({uniforms:{...uniforms,preview:{value:1}},vertexShader:pipeVertex,fragmentShader:pipeFragment,
       depthFunc:T.GreaterDepth,depthWrite:false,transparent:true});
@@ -2279,11 +2422,15 @@ function makePlant(){
     return {mesh,overlayPath,samples,uniforms,i,r:0};
   });
   // The money lens sizes each pipe by the dollars per hour it carries.
-  let moneyLens=false;
+  let lensMode='mass';
   function refreshTubes(){
     tubes.forEach((tube,i)=>{
       const {mesh,uniforms:u}=tube,l=result.edges[i];
-      const power=Math.min(2.25,Math.sqrt(moneyLens?Math.max(0,l.usd)/200000:Math.max(0,l.t)/400));
+      const power=Math.min(2.25,Math.sqrt(lensMode==='money'?Math.max(0,l.usd)/200000:Math.max(0,l.t)/400));
+      // The heat lens recolours each pipe by its representative temperature.
+      const hot=lensMode==='heat';
+      u.tint.value.set(hot?tempColor(l.T):colors[l.color]);
+      u.thermal.value=hot?(l.T<0?Math.max(-1,l.T/160):Math.min(1,l.T/850)):0;
       mesh.visible=l.t>1e-7;
       tube.r=u.radius.value=.083+.198*power;
       u.density.value=.21+.35*power;
@@ -2574,7 +2721,7 @@ function makePlant(){
     }
     if(pipe){
       const l=result.edges[pipe.i];
-      tooltip(e,'<b style="color:'+colors[l.color]+'">'+l.name+'</b><br>'+fmt(l.t,2)+' t/h · '+fmt(100*l.t/result.feed,2)+'% of fresh feed'+(l.usd>0?'<br>'+kusd(l.usd)+(l.color==='feed'?' feed cost':' of product'):''));
+      tooltip(e,'<b style="color:'+colors[l.color]+'">'+l.name+'</b><br>'+fmt(l.t,2)+' t/h · '+fmt(100*l.t/result.feed,2)+'% of fresh feed'+(l.usd>0?'<br>'+kusd(l.usd)+(l.color==='feed'?' feed cost':' of product'):'')+(lens==='heat'?'<br>about '+degrees(l.T):''));
     }else if(unit){
       const id=unit.object.userData.ids[unit.instanceId];
       tooltip(e,Model.units[id][0]+(id===3&&!result.w[2]?' · Idle':''));
@@ -2628,7 +2775,7 @@ function makePlant(){
     renderer.render(scene,camera);
   }
   update();
-  return {draw,update,focus,preset,inspectRoute,traceChange,pulse,lens(v){moneyLens=v;refreshTubes()},flows(v){network.visible=showFlow=v;if(!v)clearPin()},labels(v){$('overlay').hidden=!(showLabels=v);dirty=true}};
+  return {draw,update,focus,preset,inspectRoute,traceChange,pulse,lens(v){lensMode=v;refreshTubes()},flows(v){network.visible=showFlow=v;if(!v)clearPin()},labels(v){$('overlay').hidden=!(showLabels=v);dirty=true}};
 }
 </script>
 <script>
@@ -2645,6 +2792,7 @@ const glyphs={
  down:'m6 9 6 6 6-6',left:'M3 4h18v16H3zM15 4v16m-5-11-3 3 3 3',right:'M3 4h18v16H3zM9 4v16m5-11 3 3-3 3',
  tag:'M3 3h8l10 10-8 8L3 11z M8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
  cost:'M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6',
+ scale:'M6 9h12l2 11H4zM9 9a3 3 0 1 1 6 0',heat:'M10 5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0zM12 10v7',
  cube:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',reset:'M3 4v6h6M3 10a9 9 0 1 1 2 8',
  flow:'M3 5h4c6 0 4 7 10 7h4M3 10h3c5 0 5 9 10 9h5M14 5h7M3 18h3',
  mix:'M3 5h4c6 0 4 14 10 14h4m-3-3 3 3-3 3M3 19h4l3-4m4-7 3-3h4m-3-3 3 3-3 3',
@@ -2653,6 +2801,16 @@ const glyphs={
 };
 const icon=name=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyphs[name]+'"/></svg>';
 all('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
+// Heat lens colours, cold to hot. Positions on the key are evenly spaced.
+const heatStops=[[-160,'#d9f3ff'],[-60,'#6db8ff'],[25,'#8b9bb0'],[150,'#f0c35a'],[400,'#ff8a3c'],[850,'#ff4a22']];
+function tempColor(T){
+  const k=heatStops.findIndex(stop=>T<=stop[0]);
+  if(k<=0)return heatStops.at(k)[1];
+  const [a,ca]=heatStops[k-1],[b,cb]=heatStops[k],f=(T-a)/(b-a);
+  const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=rgb(ca),B=rgb(cb);
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join('');
+}
+const degrees=T=>(T<0?'−':'')+Math.abs(Math.round(T))+' °C';
 const colors={feed:'#54bfff',hot:'#ff924c',gas:'#75a4ff',return:'#ffcb60',0:'#a7d8f2',1:'#8299b8',2:'#43e0c2',3:'#ad91ff',4:'#f082af',5:'#ddac7c',6:'#f1d765',7:'#ba887b'};
 const dot=c=>'<i class="dot" style="color:'+c+'"></i>';
 const legend={...Model.products,feed:'Feed',hot:'Cracked gas',gas:'Dry gas',return:'Recycle'};
@@ -2690,6 +2848,7 @@ function updatePin(){
     l.color==='feed'?kusd(l.usd)+' feed cost'+each:
     pinned===14||pinned===15?kusd(l.usd)+' fuel value'+each:
     sold?kusd(l.usd)+' sales'+each:kusd(l.usd)+' of product inside';
+  if(lens==='heat'&&l.t>0&&l.T!==undefined)$('runUsd').textContent='About '+degrees(l.T)+' · representative';
 }
 function clearPin(){
   if(pinned===null&&!fullLegend)return;
@@ -2792,17 +2951,24 @@ function syncBase(){
   $('second').value=state.b;
   $('quickFeed').value=state.blend?'blend':String(state.a);
   $('quickName').textContent=state.blend?'Blend':Model.feeds[state.a];
-  for(const id of ['severity','capacity','mix']){$(id).value=state[id];paint($(id))}
+  for(const id of ['severity','mix','util']){$(id).value=state[id];paint($(id))}
+  // One slider sizes the plant, by ethylene made or by feed taken in.
+  const byFeed=state.mode==='feed',cap=$('capacity');
+  cap.max=byFeed?6500:2000;cap.step=byFeed?25:10;cap.value=byFeed?state.feedCap:state.capacity;paint(cap);
+  $('capLabel').textContent=byFeed?'Feed intake':'Ethylene capacity';
+  $('capMax').textContent=byFeed?'6,500 kta':'2,000 kta';
+  all('#modeSeg button').forEach(b=>active(b,b.dataset.mode===state.mode));
+  $('utilRead').textContent=state.util+'%';
   $('shares').innerHTML='<span>'+Model.feeds[state.a]+' '+(100-state.mix)+'%</span><span>'+Model.feeds[state.b]+' '+state.mix+'%</span>';
   $('sevRead').textContent=state.severity===0?'Base':(state.severity>0?'+':'')+state.severity+'%';
-  $('capRead').textContent=fmt(state.capacity)+' kta';
+  $('capRead').textContent=fmt(byFeed?state.feedCap:state.capacity)+' kta';
 }
 function prices(){
   active($('us'),us);active($('metric'),!us);
   $('prices').innerHTML='';$('costs').innerHTML='';
   Model.names.forEach((name,i)=>{
     const host=$(i<10?'prices':'costs'),{k,unit:u}=Model.display(i,us);
-    if([0,3,9,10,11,13].includes(i))host.insertAdjacentHTML('beforeend','<div class="eyebrow">'+({0:'Feedstocks',3:'Products',9:'Gas · values offgas and furnace fuel',10:'Charged at the gas price',11:'Per ton of feed',13:'Per ton of ethylene'})[i].replace('ton',us?'lb':'ton')+'</div>');
+    if([0,3,9,10,11,13].includes(i))host.insertAdjacentHTML('beforeend','<div class="eyebrow">'+({0:'Feedstocks',3:'Products',9:'Gas · values offgas and furnace fuel',10:'Charged at the gas price',11:'Per ton of feed',13:'Per year, at any output'})[i].replace('ton',us?'lb':'ton')+'</div>');
     const el=document.createElement('div');el.className='price';
     const color=i<3?colors.feed:i<9?colors[i-1]:colors[1];
     el.innerHTML='<div class="between"><label class="key" for="p'+i+'">'+(i<10?dot(color):'')+name+'</label><div class="cluster"><small>'+u+'</small><input type="number" min="0" step="any" id="p'+i+'" aria-label="'+name+' '+u+'"></div></div><input type="range" min="0" step="any" aria-label="'+name+' slider">';
@@ -2846,9 +3012,18 @@ function changeFeed(a,keep=false){
 all('#feeds button').forEach((btn,i)=>btn.onclick=()=>changeFeed(i,state.blend));
 $('blend').onclick=()=>{state.blend=!state.blend;changeFeed(state.a,true)};
 $('second').onchange=e=>{state.b=+e.target.value;changeFeed(state.a,true)};
-for(const id of ['severity','capacity','mix'])$(id).oninput=e=>{
-  state[id]=+e.target.value;if(id==='mix')transition=null;syncBase();recalc()
+for(const id of ['severity','capacity','mix','util'])$(id).oninput=e=>{
+  state[id==='capacity'&&state.mode==='feed'?'feedCap':id]=+e.target.value;
+  if(id==='mix')transition=null;syncBase();recalc()
 };
+all('#modeSeg button').forEach(b=>b.onclick=()=>{
+  if(state.mode===b.dataset.mode)return;
+  // Carry the present plant across, so nothing moves until the feed does.
+  const full=result.tons/result.util/1000; // kta ethylene at full utilisation
+  if(b.dataset.mode==='feed')state.feedCap=Math.min(6500,Math.max(500,Math.round(full/result.y[2]/25)*25));
+  else state.capacity=Math.min(2000,Math.max(500,Math.round(full/10)*10));
+  state.mode=b.dataset.mode;transition=null;syncBase();recalc();
+});
 function switchUnits(v){us=v;prices();renderUI()}
 $('us').onclick=()=>switchUnits(true);$('metric').onclick=()=>switchUnits(false);
 function load(s){$('left').scrollTop=0;transition=null;state=structuredClone(s);syncBase();prices();recalc()}
@@ -2887,7 +3062,7 @@ function renderUI(){
   $('feedBasis').textContent='Per '+(us?'lb':'ton')+' of '+(byFeed?'ethylene':'feed');
   $('feedMargin').textContent=money(byFeed?r.margin:r.perFeed);$('annual').textContent=mm(r.annual);
   $('metrics').innerHTML=[['Co-product credit',money(r.credit*k)],[byFeed?'Net cash cost':'Net cash cost · breakeven',money(r.net*k)],
-    ['Feed needed',fmt(1/r.y[2],2)+' t / t ethylene'],['Furnace load',fmt(r.edges[4].t)+' t/h · '+fmt(r.r2+r.r3)+' recycle']]
+    ['Ethylene made',fmt(r.tons/1000)+' kta · '+fmt(1/r.y[2],2)+' t feed / t'],['Furnace load',fmt(r.edges[4].t)+' t/h · '+fmt(r.r2+r.r3)+' recycle']]
     .map(([name,x])=>'<div class="between"><span>'+name+'</span><b>'+x+'</b></div>').join('');
   slateRows.forEach((el,j)=>{
     const i=order[j],c=el.children;c[1].firstChild.style.width=100*r.y[i]+'%';c[2].textContent=fmt(r.q[i],1);c[3].textContent=fmt(100*r.y[i],1)+'%';
@@ -2897,7 +3072,7 @@ function renderUI(){
   $('water').innerHTML=waterfall();
   ledger();
   if(tab>=0)analysis();
-  if(selectedId>=0)streams();
+  if(selectedId>=0){streams();if($('unitText'))$('unitText').textContent=unitText(selectedId)}
   if(pinned!==null){updatePin();coordinateSelection()}
 }
 function steps(){
@@ -2965,9 +3140,9 @@ function analysis(){
     out.innerHTML=svg+'<rect fill="#a1bfd2" x="'+(mid-3)+'" y="94" width="6" height="124"/><text x="'+mid+'" y="77" text-anchor="middle">'+fmt(r.feed,2)+' t/h</text></g></svg>';
   }else if(tab===1){
     const cases=Model.feeds.map((_,i)=>Model.solve(state,[0,1,2].map(j=>+(j===i))));
-    $('drawerSub').textContent='Pure feeds · '+fmt(state.capacity)+' kta ethylene · current severity, prices and costs';
-    const rows=[['Ethylene yield',r=>fmt(r.y[2]*100,2)+'%'],['Fresh feed',r=>fmt(r.feed,1)+' t/h'],['Feed cost',r=>money(r.raw)],['Co-product credit',r=>money(r.credit)],['Net cost / breakeven',r=>money(r.net)],['Margin / feed',r=>money(r.perFeed)],['Margin / ethylene',r=>money(r.margin)],['Annual margin',r=>mm(r.annual)]];
-    out.innerHTML='<table><thead><tr><th>'+u+' unless stated</th>'+Model.feeds.map(f=>'<th>'+f+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([title,fn],j)=>'<tr><td>'+title+'</td>'+cases.map(r=>'<td class="'+(j>5&&r.margin===Math.max(...cases.map(c=>c.margin))?'accent':'')+'">'+fn(r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    $('drawerSub').textContent='Pure feeds · '+(state.mode==='feed'?fmt(state.feedCap)+' kta feed intake':fmt(state.capacity)+' kta ethylene')+(state.util<100?' · '+state.util+'% utilisation':'')+' · current severity, prices and costs';
+    const rows=[['Ethylene yield',r=>fmt(r.y[2]*100,2)+'%'],['Fresh feed',r=>fmt(r.feed,1)+' t/h'],['Ethylene made',r=>fmt(r.tons/1000)+' kta'],['Feed cost',r=>money(r.raw)],['Co-product credit',r=>money(r.credit)],['Net cost / breakeven',r=>money(r.net)],['Margin / feed',r=>money(r.perFeed)],['Margin / ethylene',r=>money(r.margin)],['Annual margin',r=>mm(r.annual)]];
+    out.innerHTML='<table><thead><tr><th>'+u+' unless stated</th>'+Model.feeds.map(f=>'<th>'+f+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([title,fn],j)=>'<tr><td>'+title+'</td>'+cases.map(r=>'<td class="'+((j===6||j===7)&&r.margin===Math.max(...cases.map(c=>c.margin))||j===8&&r.annual===Math.max(...cases.map(c=>c.annual))?'accent':'')+'">'+fn(r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   }else{
     const data=Model.sensitivity(state,r.w),scale=Math.max(.00001,...data.map(d=>Math.abs(d.hi)));
     $('drawerSub').textContent='Change in cash margin ('+u+' ethylene) when one input moves 20% · base '+money(r.margin);
@@ -2989,7 +3164,7 @@ $('expand').onclick=()=>{
   dialog('Margin waterfall','<p>Contribution in '+unit()+' of '+basis+'</p>'+waterfall()+'<table>'+steps().map(([abbr,n,v,c])=>'<tr><td>'+dot(c)+' &nbsp;'+abbr+' · '+n+'</td><td>'+money(v)+'</td></tr>').join('')+'</table>');
 };
 $('assume').onclick=()=>{
-  dialog('Assumptions','<p>Ultimate yields in wt% of fresh feed at base severity, after recycle. Each column must total 100% with positive ethylene yield.</p><table><tr><th>Product</th>'+Model.feeds.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+Model.products.map((n,j)=>'<tr><td>'+n+'</td>'+state.yields.map((r,i)=>'<td><input aria-label="'+Model.feeds[i]+' '+n+'" id="y'+i+j+'" type="number" min="0" max="100" step="any" value="'+r[j]+'"></td>').join('')+'</tr>').join('')+'<tr><th>Total</th><th id="s0"></th><th id="s1"></th><th id="s2"></th></tr></table><p id="validation" class="negative" role="alert"></p><div class="between"><button class="border" id="restoreY">Reset yields</button><button class="primary" id="applyY">Apply yields</button></div><div class="eyebrow">Process basis</div><p>8,000 hours/year at stated output. Linear mass blending. At maximum severity, up to 10% of propylene and pygas becomes ethylene, capped at 5% of ethylene output. Low severity reverses the shift. P/E is the propylene-to-ethylene mass ratio.</p><p>Indicative ethane recycle is 45 / 9 / 6% of fresh feed and propane recycle is 0.5 / 24 / 3.5% for ethane / propane / naphtha respectively. Naphtha alone uses oil quench. Pygas recovery is split 80% at quench and 20% at the debutanizer. Conditions and equipment scale are illustrative.</p><div class="eyebrow">Economic basis</div><p>All prices are placeholders. Offgas is credited at natural gas fuel value (HHV, H₂ 134.4 and methane 52.6 MMBtu/t). Furnace fuel is a gross duty in MMBtu per ton of feed, charged at the same gas price, so the plant can be a net buyer or a net seller of fuel. Other C4 is priced as raffinate. US prices use 2,204.62 lb/t, ethane 2.97 and propane 4.24 lb/gal. Naphtha uses ¢/lb.</p><p>Cash margin equals ethylene revenue less net cash cost. No capital charges, tax, freight or financing. Annual margin in millions of US dollars.</p>');
+  dialog('Assumptions','<p>Ultimate yields in wt% of fresh feed at base severity, after recycle. Each column must total 100% with positive ethylene yield.</p><table><tr><th>Product</th>'+Model.feeds.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+Model.products.map((n,j)=>'<tr><td>'+n+'</td>'+state.yields.map((r,i)=>'<td><input aria-label="'+Model.feeds[i]+' '+n+'" id="y'+i+j+'" type="number" min="0" max="100" step="any" value="'+r[j]+'"></td>').join('')+'</tr>').join('')+'<tr><th>Total</th><th id="s0"></th><th id="s1"></th><th id="s2"></th></tr></table><p id="validation" class="negative" role="alert"></p><div class="between"><button class="border" id="restoreY">Reset yields</button><button class="primary" id="applyY">Apply yields</button></div><div class="eyebrow">Process basis</div><p>8,000 hours a year at full utilisation. Output is set by ethylene capacity or by fresh feed intake, then scaled by utilisation. Linear mass blending. At maximum severity, up to 10% of propylene and pygas becomes ethylene, capped at 5% of ethylene output. Low severity reverses the shift. Severity also changes recycle by up to a quarter either way and furnace fuel duty by up to 6%, with fuel scaled to what passes through the coils. P/E is the propylene-to-ethylene mass ratio.</p><p>Indicative ethane recycle is 45 / 9 / 6% of fresh feed and propane recycle is 0.5 / 24 / 3.5% for ethane / propane / naphtha respectively. Naphtha alone uses oil quench. Pygas recovery is split 80% at quench and 20% at the debutanizer. Conditions and equipment scale are illustrative.</p><div class="eyebrow">Economic basis</div><p>All prices are placeholders. Offgas is credited at natural gas fuel value (HHV, H₂ 134.4 and methane 52.6 MMBtu/t). Furnace fuel is a gross duty in MMBtu per ton of feed, charged at the same gas price, so the plant can be a net buyer or a net seller of fuel. Other C4 is priced as raffinate. US prices use 2,204.62 lb/t, ethane 2.97 and propane 4.24 lb/gal. Naphtha uses ¢/lb.</p><p>Cash margin equals ethylene revenue less net cash cost. Fixed cash cost is a yearly sum spread over the ethylene actually made, so it weighs more on each ton when output falls. Stream temperatures in the heat lens are representative only. No capital charges, tax, freight or financing. Annual margin in millions of US dollars.</p>');
   function read(){
     const rows=state.yields.map((r,i)=>r.map((_,j)=>$('y'+i+j).valueAsNumber));
     let ok=true;
@@ -3007,7 +3182,7 @@ $('assume').onclick=()=>{
 const saves=[];
 function scenarios(){
   dialog('Scenarios','<p>Save the current feed, settings, yields, prices and costs for this session.</p><form class="row" id="saveForm"><input aria-label="Scenario name" id="saveName" class="fill" maxlength="52" required placeholder="Scenario name"><button class="primary">Save case</button></form><div id="saved"></div>');
-  $('saved').innerHTML=saves.length?saves.map(({name,s},i)=>'<div class="between" style="border-top:1px solid var(--edge);margin-top:14px;padding-top:14px"><div class="fill" style="overflow-wrap:anywhere"><b>'+esc(name)+'</b><br><small>'+Model.weights(s).map((w,j)=>w?Model.feeds[j]+' '+Math.round(w*100)+'%':'').filter(Boolean).join(' / ')+' · '+fmt(s.capacity)+' kta · '+mm(Model.solve(s).annual)+'</small></div><button class="border" data-load="'+i+'">Load</button><button class="iconbtn" title="Remove case" aria-label="Remove case" data-delete="'+i+'">'+icon('close')+'</button></div>').join(''):'<p style="padding:26px 0;text-align:center">No saved cases yet.</p>';
+  $('saved').innerHTML=saves.length?saves.map(({name,s},i)=>'<div class="between" style="border-top:1px solid var(--edge);margin-top:14px;padding-top:14px"><div class="fill" style="overflow-wrap:anywhere"><b>'+esc(name)+'</b><br><small>'+Model.weights(s).map((w,j)=>w?Model.feeds[j]+' '+Math.round(w*100)+'%':'').filter(Boolean).join(' / ')+' · '+(s.mode==='feed'?fmt(s.feedCap)+' kta feed':fmt(s.capacity)+' kta')+' · '+mm(Model.solve(s).annual)+'</small></div><button class="border" data-load="'+i+'">Load</button><button class="iconbtn" title="Remove case" aria-label="Remove case" data-delete="'+i+'">'+icon('close')+'</button></div>').join(''):'<p style="padding:26px 0;text-align:center">No saved cases yet.</p>';
   $('saveForm').onsubmit=e=>{
     e.preventDefault();const name=$('saveName').value.trim();if(!name){$('saveName').value='';$('saveName').reportValidity();return;}
     saves.unshift({name,s:structuredClone(state)});sound.cue('save');scenarios();
@@ -3097,15 +3272,25 @@ function selectUnit(id,touring=false){
   if(innerWidth<=1050)closeSheets();
   if(!touring)stopTour();if(tab>=0)setTab(-1);hideTip();selectedId=id;$('stage').classList.add('inspecting','explored');
   const [name,desc,typical]=Model.units[id];
+  const levels='<div class="seg depthSeg" role="group" aria-label="Explanation level">'+[['plain','Plain'],['engineer','Engineer'],['trader','Trader']].map(([key,title])=>'<button data-depth="'+key+'">'+title+'</button>').join('')+'</div>';
   $('legend').hidden=$('help').hidden=true;
   $('card').hidden=false;
   const actions=touring?'<button class="border" id="prev">Back</button><button id="pause"'+(reducedMotion?' hidden':'')+'>'+(paused?'Resume':'Pause')+'</button><button id="next">'+(id===Model.units.length-1?'Finish':'Next')+'</button>':'<button class="border" id="focus">'+icon('cube')+'Focus unit</button>';
   $('card').innerHTML='<div class="between cardTitle"><div><small class="accent">'+(touring?'TOUR · '+(id+1)+' / '+Model.units.length:'UNIT '+String(id+1).padStart(2,'0'))+'</small><h2>'+name+'</h2></div><button class="iconbtn" id="unitInfo" aria-label="Unit details and all streams" title="Unit details and all streams">'+icon('info')+'</button><button class="iconbtn" id="closeCard" aria-label="Close unit">'+icon('close')+'</button></div>'+
-    '<div id="mainPair" aria-label="Largest streams"></div><div class="cardBody" tabindex="0"><p>'+desc+'</p><div class="fullNotes"><small>Typical · '+typical+'</small><div class="streams" id="streams"></div></div><button id="unitMore">All streams & conditions'+icon('expand')+'</button></div>'+
+    '<div id="mainPair" aria-label="Largest streams"></div>'+levels+'<div class="cardBody" tabindex="0"><p id="unitText"></p><div class="fullNotes"><small>Typical · '+typical+'</small><div class="streams" id="streams"></div></div><button id="unitMore">All streams & conditions'+icon('expand')+'</button></div>'+
     '<div class="between cardActions">'+actions+'</div>';
   $('unitInfo').onclick=$('unitMore').onclick=()=>{
-    dialog(name,'<p>'+desc+'</p><p>Typical · '+typical+'</p><div class="streams" id="flowDetail">'+$('streams').innerHTML+'</div>');
+    dialog(name,'<div class="eyebrow">In plain words</div><p>'+unitText(id,'plain')+'</p><div class="eyebrow">For engineers</div><p>'+unitText(id,'engineer')+'</p><p>Typical · '+typical+'</p><div class="eyebrow">For the margin</div><p>'+unitText(id,'trader')+'</p><div class="streams" id="flowDetail">'+$('streams').innerHTML+'</div>');
   };
+  const showDepth=()=>{
+    $('unitText').textContent=unitText(id);
+    all('.depthSeg button').forEach(b=>active(b,b.dataset.depth===depth));
+  };
+  all('.depthSeg button').forEach(b=>b.onclick=()=>{
+    depth=b.dataset.depth;try{localStorage.setItem('flux.depth.v1',depth)}catch{}
+    showDepth();
+  });
+  showDepth();
   streams();sound.cue('focus');plant?.focus(id,touring);
   $('closeCard').onclick=()=>touring?reset():closeCard();
   if(touring){
@@ -3282,18 +3467,41 @@ document.addEventListener('keydown',e=>{
    The lens changes pipe width from tons to dollars per hour. The strip
    states the same sum the waterfall does, per hour instead of per ton. */
 function ledger(){
-  const box=$('ledger'),on=lens==='money';
-  box.hidden=!on;if(!on)return;
+  const box=$('ledger');
+  box.hidden=lens==='mass';
+  if(lens==='heat'){
+    box.innerHTML='<div class="heatKey"><small>Stream temperature · representative only</small><span class="heatBar" style="background:linear-gradient(90deg,'+heatStops.map(stop=>stop[1]).join(',')+')"></span>'+
+      '<span class="heatTicks">'+heatStops.map((stop,i)=>'<small>'+(i<heatStops.length-1?degrees(stop[0]).replace(' °C',''):degrees(stop[0]))+'</small>').join('')+'</span></div>';
+    return;
+  }
+  if(lens!=='money')return;
   const r=result,e=r.q[2],m=r.margin*e;
   box.innerHTML=[['Products out',(state.prices[3]+r.credit)*e,colors[2]],['Feed in',r.raw*e,colors.feed],['Running costs',(r.variable+r.fixed)*e,'#ff877e'],['Cash margin',m,m<0?'#ff877e':'#ecf2fa']]
     .map(([name,v,c],i)=>(i?'<i>'+(i<3?'−':'=')+'</i>':'')+'<div><small>'+name+'</small><b style="color:'+c+'">'+kusd(v)+'</b></div>').join('');
 }
+// One button steps through the three lenses on the same pipes.
+const lensInfo={mass:['Mass','scale','pipes show tons per hour'],money:['Money','cost','pipes show dollars per hour'],heat:['Heat','heat','pipes show temperature']};
 function setLens(v){
-  lens=v;active($('lens'),v==='money');$('stage').classList.toggle('money',v==='money');
-  if(v==='money'&&!flows)$('flowBtn').click();
-  plant?.lens(v==='money');ledger();
+  lens=v;const [title,glyph,meaning]=lensInfo[v],on=v!=='mass';
+  active($('lens'),on);$('stage').classList.toggle('money',on);
+  $('lens').innerHTML=icon(glyph)+'<span class="optional">'+title+'</span>'+cap(title);
+  $('lens').setAttribute('aria-label','Lens: '+title+'. Press to change.');
+  $('lens').title='Lens: '+meaning+' (L to change)';
+  if(on&&!flows)$('flowBtn').click();
+  plant?.lens(v);ledger();if(pinned!==null)updatePin();
 }
-$('lens').onclick=()=>setLens(lens==='money'?'mass':'money');
+$('lens').onclick=()=>setLens({mass:'money',money:'heat',heat:'mass'}[lens]);
+/* Three depths of explanation share one card: why the unit exists, how it
+   runs, and what it means for the margin. The choice is remembered. */
+let depth='plain';
+try{const saved=localStorage.getItem('flux.depth.v1');if(['plain','engineer','trader'].includes(saved))depth=saved}catch{}
+function unitText(id,level=depth){
+  if(level==='plain')return Model.plain[id];
+  if(level==='engineer')return Model.units[id][1]+(id===1?' Recycle makes up '+fmt(100*result.recycleShare)+'% of what the coils see.':'');
+  const worth=key=>Model.sum(result.edges.filter(l=>l[key]===id).map(l=>l.usd));
+  const into=worth('b'),out=worth('a');
+  return Model.trade[id]+(into||out?' Now: '+kusd(into)+' in, '+kusd(out)+' out.':'');
+}
 all('#basisSeg button').forEach(b=>b.onclick=()=>{basis=b.dataset.basis;renderUI()});
 
 /* ============================ Guided lesson ============================

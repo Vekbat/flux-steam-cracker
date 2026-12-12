@@ -13,7 +13,9 @@ Every push to `main` redeploys both.
 - Shows an ethylene plant in 3D, with every pipe sized by the stream it carries.
 - Lets you switch feedstock between ethane, propane and naphtha, or blend them, and watch flows, product slate and cash margin respond.
 - Includes a five-minute lesson, "Follow one tonne", that explains why changing feedstock changes the margin.
-- Has a Money lens that redraws the pipes by dollars per hour instead of tonnes per hour.
+- Has three lenses on the same pipes: Mass, Money (dollars per hour) and Heat (representative temperature).
+- Can hold either ethylene output or feed intake fixed, with a utilisation slider and a yearly fixed cost.
+- Explains every unit at three levels: plain words, engineering, and what it means for the margin.
 - Offers mass balance, feedstock comparison and sensitivity views, in metric or US units.
 
 ## Read this before using the numbers
