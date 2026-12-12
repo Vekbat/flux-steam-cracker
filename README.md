@@ -6,6 +6,8 @@ An interactive 3D steam cracker with a live economics model, in one self-contain
 
 Mirror on GitHub Pages: https://vekbat.github.io/flux-steam-cracker/
 
+Every push to `main` redeploys both.
+
 ## What it does
 
 - Shows an ethylene plant in 3D, with every pipe sized by the stream it carries.
