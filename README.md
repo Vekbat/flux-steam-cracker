@@ -2,7 +2,9 @@
 
 An interactive 3D steam cracker with a live economics model, in one self-contained HTML file.
 
-**Live:** https://vekbat.github.io/flux-steam-cracker/
+**Live: [flux-steam-cracker.vercel.app](https://flux-steam-cracker.vercel.app)**
+
+Mirror on GitHub Pages: https://vekbat.github.io/flux-steam-cracker/
 
 ## What it does
 
