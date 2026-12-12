@@ -16,6 +16,8 @@ Every push to `main` redeploys both.
 - Has three lenses on the same pipes: Mass, Money (dollars per hour) and Heat (representative temperature).
 - Can hold either ethylene output or feed intake fixed, with a utilisation slider and a yearly fixed cost.
 - Explains every unit at three levels: plain words, engineering, and what it means for the margin.
+- Has four commercial challenges, breakeven ticks on every price slider and a two-input heat map.
+- Saves cases in the browser, compares any two side by side, and shares a case as a link.
 - Offers mass balance, feedstock comparison and sensitivity views, in metric or US units.
 
 ## Read this before using the numbers

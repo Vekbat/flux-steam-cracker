@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d131c"><title>Flux · Steam cracker V6</title>
+<meta name="theme-color" content="#0d131c"><title>Flux · Steam cracker V7</title>
 <style>
 :root{color-scheme:dark;--bg:#0c121b;--panel:#101721;--raised:#192331;--edge:#273242;--muted:#96a7ba;--white:#ecf2fa;--accent:#4fe1c1;--red:#ff877e;--left:clamp(259px,19.6vw,310px);--right:clamp(296px,22.5vw,355px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#344152 transparent}
@@ -553,13 +553,58 @@ table.mini tbody tr:last-child td{border-top:1px solid #45566b;font-weight:620;c
 .depthSeg button{font-size:11.5px;padding:3px 4px}
 @container (max-height:315px){.depthSeg{display:none}}
 @container (max-height:645px){.depthSeg{margin:0 8px 5px}}
+
+/* ===== V7: trading tools, challenges, glossary and scene annotations ===== */
+#changeChip{max-width:36vw;overflow:hidden;text-overflow:ellipsis;border:1px solid #2a655e;color:#d6efe9;background:#12302c}
+@media(max-width:880px){#changeChip{display:none}}
+.tag.idle>span{color:#9fb0c2;border-style:dashed}
+.term{display:inline;min-height:0!important;min-width:0!important;padding:0;border:0;border-bottom:1px dotted currentColor;border-radius:0;font:inherit;color:inherit;background:none;position:relative;vertical-align:baseline}
+.term:hover{color:var(--accent);background:none}
+.term::after{content:"";position:absolute;inset:-12px -8px}
+#tooltip{max-width:260px}
+/* Breakeven ticks sit just under each slider track. */
+.sliderBox{position:relative}
+.mark{position:absolute;top:50%;width:12px;height:11px;margin:3px 0 0 -6px;cursor:help}
+.mark::before{content:"";position:absolute;left:5px;top:0;width:2px;height:9px;border-radius:1px;background:#ecf2fa}
+.mark.parity::before{left:3px;top:2px;width:6px;height:6px;border-radius:1px;background:#ffcb60;transform:rotate(45deg)}
+.mapHead{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:24px 0 8px}
+.mapHead select{padding:4px 6px;font-size:12px}
+.mapWrap{overflow-x:auto}
+table.heat{border-collapse:separate;border-spacing:2px;font-size:11.5px}
+table.heat td,table.heat th{padding:6px 4px;text-align:center;border:0;border-radius:3px;min-width:44px}
+table.heat th{color:var(--muted);font-weight:500}
+table.heat td.now{outline:2px solid #ecf2fa;outline-offset:-2px;font-weight:650}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+.quests button{display:grid;gap:5px;justify-items:start;align-content:start;text-align:left;white-space:normal;padding:12px 13px}
+.quests span{font-weight:400;color:#c5d1de;font-size:12px;line-height:1.45}
+.quests small{color:var(--accent)}
+#goal{position:absolute;top:62px;left:50%;transform:translateX(-50%);padding:7px 13px;width:max-content;max-width:calc(100% - 16px);font-size:12px;font-weight:550;text-align:center;border-color:#2a655e;pointer-events:none;z-index:1}
+#ledger:not([hidden])~#goal{margin-top:52px}
+#card .guessRow{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
+#card .guessRow input{width:104px}
+#card .live{color:var(--white);font-weight:550}
+.peep{display:block;width:100%;margin:2px 0 6px;font-size:9px;fill:#c9d6e2}
+.coilFlow{animation:coilRun 1.1s linear infinite}
+@keyframes coilRun{to{stroke-dashoffset:-12}}
+.shelf{display:grid;gap:7px;margin:4px 0 9px}
+.shelf>div{display:flex;gap:9px;align-items:flex-start}
+.shelf span{color:#c5d1de;font-size:12px;line-height:1.35}
+.shelf b{display:block;color:var(--white);font-weight:600}
+.shelf .icon{width:20px;height:20px;margin-top:1px}
+#shareLink{width:100%;margin-top:8px;font-size:12px}
+@media(max-width:1050px){#goal{top:120px}}
+@media(max-width:760px) and (min-height:540px){#goal{top:112px}}
+@media(max-height:539px) and (max-width:1050px){
+  #goal{top:56px}
+  #stage.inspecting #goal{left:auto;right:8px;transform:none;max-width:calc(54cqw - 16px)}
+}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
 <div class="logo row"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#57ead0" d="M1 25 13 4h8L9 25z"/><path fill="#32bca8" d="M12 25 23 6l4 7-7 12z"/><path fill="#86f7de" d="m23 25 5-9 4 9z"/></svg>Flux</div>
-<h1>Steam cracker</h1><span class="live"><i class="dot"></i>Live model</span><div class="fill"></div>
+<h1>Steam cracker</h1><span class="live"><i class="dot"></i>Live model</span><span id="changeChip" class="pill" role="status" hidden></span><div class="fill"></div>
 <div class="seg" id="units"><button class="on" title="Metric prices" id="metric">$/t</button><button id="us" title="US price conventions">US</button></div>
 <button class="border" id="assume" title="Assumptions" aria-label="Assumptions"><i data-i="settings"></i><span class="wide">Assumptions</span></button>
 <button class="border" id="scenario" title="Save and load scenarios" aria-label="Scenarios"><i data-i="layers"></i><span>Scenarios</span></button>
@@ -627,7 +672,7 @@ table.mini tbody tr:last-child td{border-top:1px solid #45566b;font-weight:620;c
     </select>
   </label>
   <span>Cash margin</span><b id="quickMargin"></b>
-</div><div class="float" id="ledger" hidden></div><div class="float" id="welcome" hidden><span>New to steam crackers?</span><button class="primary" id="startLesson">Take the 5-minute lesson</button><button class="border" id="skipLesson">Explore freely</button></div><div id="help">Drag to orbit &nbsp; · &nbsp; Right-drag to pan &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Click a unit</div>
+</div><div class="float" id="ledger" hidden></div><div class="float" id="goal" role="status" hidden></div><div class="float" id="welcome" hidden><span>New to steam crackers?</span><button class="primary" id="startLesson">Take the 5-minute lesson</button><button class="border" id="skipLesson">Explore freely</button></div><div id="help">Drag to orbit &nbsp; · &nbsp; Right-drag to pan &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Click a unit</div>
 <div class="float" id="legend" title="Expand or collapse stream key" tabindex="0" role="button" aria-label="Stream color key" aria-expanded="false"></div>
 <div class="float" id="card" hidden></div>
 <div id="loading"><div><div class="accent">Building the complex…</div><p class="note">Preparing the 3D view</p></div></div>
@@ -638,12 +683,12 @@ table.mini tbody tr:last-child td{border-top:1px solid #45566b;font-weight:620;c
 <div class="hero">
 <div class="between"><h3>Cash margin</h3><div class="seg" id="basisSeg" role="group" aria-label="Margin basis"><button data-basis="ethylene" class="on" title="Per ton of ethylene made"></button><button data-basis="feed" title="Per ton of feed bought"></button></div></div>
 <div class="big" id="margin"></div>
-<div id="kpiSub"><div><small id="feedBasis"></small><b id="feedMargin"></b></div><div><small>Annual margin</small><b id="annual"></b></div></div>
+<div id="kpiSub"><div><small id="feedBasis"></small><b id="feedMargin"></b></div><div><small>Annual margin · <button type="button" class="term" data-term="$mm" aria-label="What does $mm mean?">$mm</button></small><b id="annual"></b></div></div>
 </div>
 <div id="metrics"></div>
 </div>
 <div class="block">
-<div class="between"><h2>Product slate</h2><small>t/h &nbsp; &nbsp; &nbsp; &nbsp; wt%</small></div>
+<div class="between"><h2>Product slate</h2><small>t/h &nbsp; &nbsp; &nbsp; &nbsp; <button type="button" class="term" data-term="wt%" aria-label="What does wt% mean?">wt%</button></small></div>
 <div id="slate"></div>
 </div>
 <div class="block" style="border-bottom:0">
@@ -656,8 +701,9 @@ table.mini tbody tr:last-child td{border-top:1px solid #45566b;font-weight:620;c
 </main>
 <footer>
 <button data-tab="0"><i data-i="flow"></i>Mass balance</button>
-<button data-tab="1"><i data-i="compare"></i>Compare feedstocks</button>
+<button data-tab="1"><i data-i="compare"></i><span>Compare<span class="xs"> feedstocks</span></span></button>
 <button data-tab="2"><i data-i="sensitivity"></i>Sensitivity</button>
+<button data-tab="3"><i data-i="flag"></i>Challenges</button>
 <div class="fill wide"></div>
 <div id="status"><span class="wide muted">Fresh feed &nbsp;<b id="fresh" style="color:var(--white)"></b></span><span id="balance" class="cluster accent"></span></div>
 </footer>
@@ -1105,6 +1151,8 @@ function createSoundField(ctx){
     const t=ctx.currentTime+.008;
     if(kind!=='feed'&&t-lastCue<.065)return;
     lastCue=t;
+    // A trace reaching product storage: two soft rising notes, no click.
+    if(kind==='arrive'){note(t,659.25,.115,.46);note(t+.085,987.77,.07,.56);return}
     const soft=kind==='tap'||kind==='route';
     const click=envelope(controls,t,.002,.075,1);
     breath(click,1730,1.25,soft?.067:.10,0,.09,t);
@@ -1190,6 +1238,11 @@ function makePlant(){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-40,40,30,-30,.5,360);
+  // Lesson shots use a long lens fitted to the same frame, for a sense of
+  // depth. Analysis stays orthographic so pipe widths remain comparable.
+  const longLens=new T.PerspectiveCamera(15,1,5,900);
+  let storyLens=false;
+  const eye=()=>storyLens?longLens:camera;
   const mobileGPU=matchMedia('(pointer:coarse)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
   const maxDensity=mobileGPU?1.58:1.85;
   let quality=1,previousFrame=0,windowCount=0,late=0,goodWindows=0;
@@ -1363,6 +1416,9 @@ function makePlant(){
         float reach=exp(-.12*max(0.,f.z))*step(0.,f.z+.4);
         outgoingLight+=vec3(1.,.3,.07)*reach*fade*(.035+.13*uHeat)*(.55+1.3*max(0.,tex.g+.15));
       }
+      // Low mist gathers towards the back of the yard and gives it depth.
+      float back=smoothstep(fogNear-42.,fogNear+26.,vFogDepth);
+      outgoingLight=mix(outgoingLight,vec3(.055,.085,.15),(1.-smoothstep(.2,3.2,vSite.y))*(.04+.2*back));
       #include <opaque_fragment>
     `);
   };
@@ -2061,7 +2117,7 @@ function makePlant(){
   const glowGeo=new T.BufferGeometry();
   glowGeo.setAttribute('position',new T.Float32BufferAttribute(glows.flatMap(g=>g.slice(0,3)),3));
   glowGeo.setAttribute('color',new T.Float32BufferAttribute(glows.flatMap(g=>new T.Color(g[3]).toArray()),3));
-  const lights=new T.Points(glowGeo,new T.PointsMaterial({map:halo,vertexColors:true,size:14,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+  const lights=new T.Points(glowGeo,new T.PointsMaterial({map:halo,vertexColors:true,size:14,sizeAttenuation:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
   scene.add(lights);
   // Wind bends the flame above its anchored base. An opaque hot core
   // and a turbulent, depth-tested skin each use the same moving noise.
@@ -2332,7 +2388,8 @@ function makePlant(){
     [1.13,1.2],[1.2,1.41],[1.2,1.46],[1.13,1.19],[1.19,1.27],[1.19,1.29],
     [1.27,1.41],[1.27,1.41],[1.29,1.41],[1.12,1.41],...Array(6).fill([1.41,1.58])
   ];
-  const flowTime={value:0},changeAge={value:99},pixelWorld={value:0};
+  const flowTime={value:0},changeAge={value:99},pixelWorld={value:0},ghostFade={value:0};
+  let ghostBegan=-1e6;
   let comparisonBegan=-1e6;
   // Arc length and normals are fixed. Feed changes only touch uniforms. The
   // diameter, reflected steel and directional flecks all share this surface.
@@ -2353,7 +2410,7 @@ function makePlant(){
     varying float s;
     uniform vec3 tint;
     uniform float pixelWorld;
-    uniform float emphasis, clock, density, age, changed, start, duration, len, preview, hold, thermal;
+    uniform float emphasis, clock, density, age, changed, start, duration, len, preview, hold, thermal, ghost, ghostFade;
     void main(){
       vec3 n=normalize(N);
       float face=max(0.,n.z);
@@ -2382,6 +2439,12 @@ function makePlant(){
         c+=-thermal*sleeve*edge*(.09*crown+.3*step(.9,grain))*vec3(.8,.93,1.);
       }else if(thermal>0.){
         c+=thermal*thermal*sleeve*edge*tint*(.3+.12*sin(s*2.4-clock*2.2));
+      }
+      // For a few seconds after a feed change, two fine lines mark how wide
+      // this pipe was before it grew.
+      if(ghost>0.&&ghost<.93&&ghostFade>0.){
+        float lateral=sqrt(max(0.,1.-face*face));
+        c+=ghostFade*sleeve*(1.-smoothstep(0.,.05,abs(lateral-ghost)))*vec3(.85,.93,1.)*.75;
       }
       float alpha=1.;
       if(preview>.5){
@@ -2412,21 +2475,29 @@ function makePlant(){
     const [start,end]=timing[i],link=result.edges[i];
     const uniforms={hold:{value:0},clock:flowTime,age:changeAge,pixelWorld,tint:{value:new T.Color(colors[link.color])},
       radius:{value:0},density:{value:0},len:{value:length},emphasis:{value:0},changed:{value:0},
-      start:{value:start},duration:{value:end-start},preview:{value:0},thermal:{value:0}};
+      start:{value:start},duration:{value:end-start},preview:{value:0},thermal:{value:0},ghost:{value:0},ghostFade};
     const surface=new T.ShaderMaterial({uniforms,vertexShader:pipeVertex,fragmentShader:pipeFragment});
     const tracer=new T.ShaderMaterial({uniforms:{...uniforms,preview:{value:1}},vertexShader:pipeVertex,fragmentShader:pipeFragment,
       depthFunc:T.GreaterDepth,depthWrite:false,transparent:true});
     const mesh=new T.Mesh(geo,surface),overlayPath=new T.Mesh(geo,tracer);
     overlayPath.visible=false;overlayPath.renderOrder=3;
-    network.add(mesh,overlayPath);
-    return {mesh,overlayPath,samples,uniforms,i,r:0};
+    // A faint sleeve at the previous width, for pipes that have shrunk.
+    const shell=new T.Mesh(geo,new T.ShaderMaterial({uniforms:{radius:{value:0},emphasis:{value:0},pixelWorld,fade:ghostFade},vertexShader:pipeVertex,
+      fragmentShader:`varying vec3 N;uniform float fade;void main(){
+        float rim=pow(1.-max(0.,normalize(N).z),2.5);
+        gl_FragColor=vec4(.8,.9,1.,fade*(.09+.55*rim));
+      }`,transparent:true,depthWrite:false}));
+    shell.visible=false;shell.renderOrder=2;
+    network.add(mesh,overlayPath,shell);
+    return {mesh,overlayPath,shell,samples,uniforms,i,r:0,was:0};
   });
   // The money lens sizes each pipe by the dollars per hour it carries.
   let lensMode='mass';
+  const girth=l=>Math.min(2.25,Math.sqrt(lensMode==='money'?Math.max(0,l.usd)/200000:Math.max(0,l.t)/400));
   function refreshTubes(){
     tubes.forEach((tube,i)=>{
       const {mesh,uniforms:u}=tube,l=result.edges[i];
-      const power=Math.min(2.25,Math.sqrt(lensMode==='money'?Math.max(0,l.usd)/200000:Math.max(0,l.t)/400));
+      const power=girth(l);
       // The heat lens recolours each pipe by its representative temperature.
       const hot=lensMode==='heat';
       u.tint.value.set(hot?tempColor(l.T):colors[l.color]);
@@ -2434,6 +2505,8 @@ function makePlant(){
       mesh.visible=l.t>1e-7;
       tube.r=u.radius.value=.083+.198*power;
       u.density.value=.21+.35*power;
+      u.ghost.value=tube.was&&tube.was<tube.r?tube.was/tube.r:0;
+      tube.shell.material.uniforms.radius.value=tube.was;
     });
     if(lastPoint&&!pointers.size)hover=lastPoint;
   }
@@ -2455,12 +2528,16 @@ function makePlant(){
   // tempo stretches the trace for teaching without touching the ledger order.
   function traceChange(from,to,now,tempo=1){
     comparisonBegan=now;
+    // Remember each pipe's width in the case being left.
+    ghostBegan=now;
+    for(const tube of tubes)tube.was=from.edges[tube.i].t>1e-7?.083+.198*girth(from.edges[tube.i]):0;
     for(const {uniforms:u,i} of tubes){
       u.changed.value=+(Math.abs(from.edges[i].t-to.edges[i].t)>1e-5);
       u.start.value=timing[i][0]*tempo;u.duration.value=(timing[i][1]-timing[i][0])*tempo;
     }
   }
   // Send one trace along a chosen run of edges, starting at its first edge.
+  // Returns the time in ms until the trace reaches the end of the run.
   function pulse(ids,tempo=1,delay=0){
     const first=Math.min(...ids.map(i=>timing[i][0]));
     comparisonBegan=performance.now()+delay;
@@ -2468,6 +2545,7 @@ function makePlant(){
       u.changed.value=+(ids.includes(i)&&mesh.visible);
       u.start.value=(timing[i][0]-first)*tempo;u.duration.value=(timing[i][1]-timing[i][0])*tempo;
     }
+    return delay+1000*tempo*(Math.max(...ids.map(i=>timing[i][1]))-first);
   }
   function drawFlows(t){
     let marks=0;
@@ -2486,6 +2564,10 @@ function makePlant(){
     const elapsed=t-comparisonBegan*.001;
     changeAge.value=reducedMotion?99:elapsed;
     pixelWorld.value=2*camera.right/width;
+    // The outline of the previous case holds for 3.5 s and is gone by 5 s.
+    const ghostAge=t-ghostBegan*.001;
+    ghostFade.value=ghostAge<0||ghostAge>5?0:reducedMotion||ghostAge<3.5?1:1-(ghostAge-3.5)/1.5;
+    for(const tube of tubes)tube.shell.visible=ghostFade.value>0&&tube.was>tube.r*1.06;
     for(const {mesh,overlayPath,uniforms:u} of tubes){
       if(reducedMotion)u.hold.value=elapsed<.92?1:0;
       const age=changeAge.value-u.start.value;
@@ -2502,13 +2584,13 @@ function makePlant(){
     mats.gasStore.color.setScalar(.25+.75*Math.sqrt(Math.max(0,1-result.w[2])));
     spill.intensity=13+25*load;
     for(const s of serviceLights)s.lamp.material.opacity=Math.sqrt(Math.max(0,result.w[s.feed]))*(.57+.36*load);
-    refreshTubes();
+    refreshTubes();dirty=true;
   }
   // Each shot describes the subject in world coordinates. Its screen target
   // comes from the actual control and card bounds after responsive layout.
   // Values in view are yaw, pitch, focus xyz, zoom and x/y screen offsets.
   const presets=[
-    {angles:[12,35],bounds:[0,0,65,45,0],ids:[1,10,0,7,17,18,12,5,4,14]},
+    {angles:[12,29],bounds:[0,0,65,45,0],ids:[1,10,0,7,17,18,12,5,4,14]},
     {angles:[-8,22],bounds:[-12,-9.75,8.65,4,6.8],ids:[1]},
     {angles:[27,28],bounds:[8,1.5,18,16,16.8],ids:[10,12,8,11,13,9]},
     {angles:[-23,31],bounds:[-23,8,11,16,7.6],ids:[0]},
@@ -2536,7 +2618,7 @@ function makePlant(){
       return [r.left-root.left,r.top-root.top,r.right-root.left,r.bottom-root.top];
     };
     const controls=Array.from($('tools').children).map(bounds);
-    for(const el of [$('compact'),$('card'),$('legend'),$('help'),$('ledger'),$('welcome')]){
+    for(const el of [$('compact'),$('card'),$('legend'),$('help'),$('ledger'),$('goal'),$('welcome')]){
       if(el.offsetHeight&&!(el.id==='help'&&stage.classList.contains('explored')))controls.push(bounds(el));
     }
     return {controls,card:bounds($('card')),tools:bounds($('tools')),bounds};
@@ -2547,16 +2629,22 @@ function makePlant(){
     const allowed=selected>=0?[selected]:presets[shot]?.ids;
     const limit=selected>=0?1:height<440?3:Math.min(8,Math.max(3,Math.floor(width/125)+1));
     let count=0;
-    for(const {el,id,line,name} of tags){
+    // A unit standing idle is named in the overview, ahead of the others.
+    const idle=id=>id===3&&!result.w[2];
+    const order=selected<0&&shot===0?[...tags].sort((p,q)=>idle(q.id)-idle(p.id)):tags;
+    for(const {el,id,line,name} of order){
+      const text=name+(idle(id)?' · idle':''),forced=order!==tags&&idle(id);
+      if(el.firstChild.textContent!==text)el.firstChild.textContent=text;
+      el.classList.toggle('idle',idle(id));
       let [x,z,w,d,h]=units[id];
       if(id===5)h=3.39;
       if(id===1){x-=shot===1?0:2.5;if(shot===1&&selected<0){h=5.7;z+=1}}
       if([8,10,11,12,13,14].includes(id)){x-=.78;z-=.53}
-      const pos=vec(x,h+(id===18?3:.62),z).project(camera);
+      const pos=vec(x,h+(id===18?3:.62),z).project(eye());
       const px=(pos.x+1)*width/2,py=(1-pos.y)*height/2;
       el.hidden=true;
-      if(count>=limit||(allowed&&!allowed.includes(id))||px<0||py<0||px>width||py>height)continue;
-      const hw=name.length*3.55+12,hh=interactive?22:14;
+      if(count>=limit||(allowed&&!allowed.includes(id)&&!forced)||px<0||py<0||px>width||py>height)continue;
+      const hw=text.length*3.55+12,hh=interactive?22:14;
       const side=px<width*.5?-1:1;
       const reach=hw+18;
       const options=[[0,-31],[side*reach,-26],[-side*reach,-26],[side*reach,0],[-side*reach,0],[0,32],[side*reach,25],[-side*reach,25]];
@@ -2570,8 +2658,24 @@ function makePlant(){
       }
     }
   }
+  // A pinned stream gets its own shot, fitted to the run of pipe itself.
+  const ROUTE=presets.length+units.length;
+  let routeBounds=[0,0,65,45,0];
+  function frameRoute(strength){
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity,top=3;
+    for(const tube of tubes){
+      if(!(strength[tube.i]>=.98)||!tube.mesh.visible)continue;
+      for(const p of tube.samples){
+        x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);top=Math.max(top,p.y);
+      }
+    }
+    if(x0===Infinity)return;
+    routeBounds=[(x0+x1)/2,(z0+z1)/2,Math.max(18,x1-x0+9),Math.max(13,z1-z0+9),top+3];
+    moveCamera(ROUTE,'Stream');
+  }
+  function leaveRoute(){if(shot===ROUTE)preset(0)}
   function frame(){
-    const detail=shot>=presets.length,id=shot-presets.length;
+    const route=shot===ROUTE,detail=shot>=presets.length&&!route,id=shot-presets.length;
     const {card,tools,bounds}=measure(),short=height<440;
     let left=12,right=width-12,top=tools[3]+7,bottom=height-10;
     const cardVisible=!$('card').hidden;
@@ -2599,10 +2703,10 @@ function makePlant(){
     }
     // The money strip, the first-visit prompt and the phone panels all
     // cover part of the stage. Fit the subject to what is left.
-    for(const id of ['ledger','welcome']){
+    for(const id of ['ledger','goal','welcome']){
       const box=$(id);if(!box.offsetHeight)continue;
       const r=bounds(box);
-      if(id==='ledger')top=Math.max(top,r[3]+6);else bottom=Math.min(bottom,r[1]-6);
+      if(id!=='welcome')top=Math.max(top,r[3]+6);else bottom=Math.min(bottom,r[1]-6);
     }
     if(innerWidth<=1050)for(const id of ['left','right']){
       const panel=$(id);if(!panel.classList.contains('show')||!panel.offsetHeight)continue;
@@ -2611,11 +2715,11 @@ function makePlant(){
       else if(id==='left')left=Math.max(left,r[2]+8);
       else right=Math.min(right,r[0]-8);
     }
-    const [a,e]=compressor&&short?[-157,12]:compressor&&right-left<(bottom-top)*.87?[-143,24]:detail?unitAngles[id]:presets[shot].angles;
+    const [a,e]=compressor&&short?[-157,12]:compressor&&right-left<(bottom-top)*.87?[-143,24]:detail?unitAngles[id]:route?[18,38]:presets[shot].angles;
     // On an upright phone, turn the plot so its long side runs up the screen.
     const upright=shot===0&&!short&&height>width*1.45;
     const az=(upright?UPRIGHT_YAW:a)*pi/180,el=(shot===0?(short?25:upright?40:e):e)*pi/180;
-    const [x,z,w,d,h]=detail&&id!==5?units[id]:presets[detail?4:shot].bounds;
+    const [x,z,w,d,h]=route?routeBounds:detail&&id!==5?units[id]:presets[detail?4:shot].bounds;
     const sizeX=Math.abs(w*Math.cos(az))+Math.abs(d*Math.sin(az));
     const sizeY=(Math.abs(w*Math.sin(az))+Math.abs(d*Math.cos(az)))*Math.sin(el);
     let y=h/2;
@@ -2645,12 +2749,23 @@ function makePlant(){
     camera.lookAt(x,y,z);
     camera.translateX(-sx*span/width);camera.translateY(sy*span/width);
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    let depth=0;
+    if(storyLens){
+      // Stand far enough back that the long lens sees the same frame, with a
+      // little room because nearer equipment now looms larger.
+      const distance=1.05*camera.top/Math.tan(longLens.fov*pi/360);
+      depth=distance-100;
+      longLens.aspect=width/height;longLens.near=Math.max(2,distance-170);longLens.far=distance+600;
+      longLens.quaternion.copy(camera.quaternion);
+      longLens.position.copy(camera.position).addScaledVector(vec(0,0,1).applyQuaternion(camera.quaternion),depth);
+      longLens.updateProjectionMatrix();longLens.updateMatrixWorld();
+    }
     lights.material.size=Math.min(36,width/span*1.52);
     // Compress the distant backdrop as the view moves onto the skid.
     // Fog uses the existing scene pass and eases out as the camera leaves.
     const intimacy=Math.max(0,Math.min(1,(zoom-2)/4))*Math.max(0,1-Math.hypot(x-13,z+14)/7);
-    scene.fog.near=104-intimacy*1.9;
-    scene.fog.far=180-intimacy*63;
+    scene.fog.near=104-intimacy*1.9+depth;
+    scene.fog.far=180-intimacy*63+depth;
     scene.fog.color.set(0x496888).lerp(behindTrain,intimacy);
     if(showLabels)arrange();dirty=false;
   }
@@ -2667,7 +2782,7 @@ function makePlant(){
     dirty=true;
   };
   const cardObserver=new ResizeObserver(refit);
-  for(const id of ['card','ledger','welcome','left','right'])cardObserver.observe($(id));
+  for(const id of ['card','ledger','goal','welcome','left','right'])cardObserver.observe($(id));
   function moveCamera(index,title){
     hideTip();lastPoint=hover=null;
     if(index!==0)stage.classList.add('explored');shot=index;$('camName').textContent=title;$('camName').classList.toggle('long',title.length>9);
@@ -2691,7 +2806,7 @@ function makePlant(){
   let down=null,hover=null,lastPoint=null;
   function pick(e,click=false){
     const rect=canvas.getBoundingClientRect();
-    ray.setFromCamera({x:(e.clientX-rect.left)/width*2-1,y:1-(e.clientY-rect.top)/height*2},camera);
+    ray.setFromCamera({x:(e.clientX-rect.left)/width*2-1,y:1-(e.clientY-rect.top)/height*2},eye());
     const hits=ray.intersectObjects(pickable,false);
     const unit=hits.find(hit=>hit.object.userData.ids[hit.instanceId]>=0);
     // Hit-test the exact route centerline, including a screen-space
@@ -2772,10 +2887,10 @@ function makePlant(){
     if(showFlow)drawFlows(t);
     sound.follow(now,view,Math.min(width,height*1.38)*baseSpan()/(width*view[5]),units,selected);
     atmosphere(now);
-    renderer.render(scene,camera);
+    renderer.render(scene,eye());
   }
   update();
-  return {draw,update,focus,preset,inspectRoute,traceChange,pulse,lens(v){lensMode=v;refreshTubes()},flows(v){network.visible=showFlow=v;if(!v)clearPin()},labels(v){$('overlay').hidden=!(showLabels=v);dirty=true}};
+  return {draw,update,focus,preset,inspectRoute,frameRoute,leaveRoute,story(on){storyLens=on;dirty=true},traceChange,pulse,lens(v){lensMode=v;refreshTubes()},flows(v){network.visible=showFlow=v;if(!v)clearPin()},labels(v){$('overlay').hidden=!(showLabels=v);dirty=true}};
 }
 </script>
 <script>
@@ -2792,7 +2907,10 @@ const glyphs={
  down:'m6 9 6 6 6-6',left:'M3 4h18v16H3zM15 4v16m-5-11-3 3 3 3',right:'M3 4h18v16H3zM9 4v16m5-11 3 3-3 3',
  tag:'M3 3h8l10 10-8 8L3 11z M8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
  cost:'M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6',
- scale:'M6 9h12l2 11H4zM9 9a3 3 0 1 1 6 0',heat:'M10 5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0zM12 10v7',
+ scale:'M6 9h12l2 11H4zM9 9a3 3 0 1 1 6 0',flag:'M5 21V4M5 4h11l-2 4 2 4H5',
+ bottle:'M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3z',car:'M3 14l2-5h14l2 5v4H3zM6 18v2M18 18v2M5 14h14',
+ tyre:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',pump:'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M7 7h6v4H7zM15 9l3 2v6a1.5 1.5 0 0 0 3 0V8l-2-2',
+ cup:'M6 4h12l-1.5 16h-9zM7 9h10',drop:'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z',heat:'M10 5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0zM12 10v7',
  cube:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',reset:'M3 4v6h6M3 10a9 9 0 1 1 2 8',
  flow:'M3 5h4c6 0 4 7 10 7h4M3 10h3c5 0 5 9 10 9h5M14 5h7M3 18h3',
  mix:'M3 5h4c6 0 4 14 10 14h4m-3-3 3 3-3 3M3 19h4l3-4m4-7 3-3h4m-3-3 3 3-3 3',
@@ -2824,7 +2942,7 @@ function streamKey(){
   const key=$('legend');
   key.classList.toggle('full',fullLegend);key.classList.toggle('pinned',pinned!==null);
   key.setAttribute('role','group');key.removeAttribute('tabindex');key.removeAttribute('aria-expanded');key.title='';
-  $('help').hidden=fullLegend||pinned!==null||selectedId>=0||lessonIndex>=0;
+  $('help').hidden=fullLegend||pinned!==null||selectedId>=0||guided();
   if(pinned!==null){
     key.innerHTML='<div class="key"><i class="dash"></i><b id="runName"></b></div><div class="runValues"><b id="runRate"></b><small id="runShare"></small><small id="runUsd"></small></div><button class="iconbtn" aria-label="Clear highlighted stream" id="unpin">'+icon('close')+'</button>';
     $('unpin').onclick=clearPin;updatePin();return;
@@ -2853,7 +2971,7 @@ function updatePin(){
 function clearPin(){
   if(pinned===null&&!fullLegend)return;
   pinned=null;fullLegend=false;
-  plant?.inspectRoute(null);streamKey();
+  plant?.inspectRoute(null);plant?.leaveRoute();streamKey();
   slateRows.forEach(row=>row.setAttribute('aria-pressed','false'));
   $('water').querySelectorAll('.traced').forEach(el=>el.classList.remove('traced'));
 }
@@ -2869,7 +2987,7 @@ function coordinateSelection(){
 function pinStream(index){
   // A product dispatch and its storage inlet are two ends of the same stream.
   if(index>=32)index=outputEdge[index-30];
-  if(lessonIndex>=0){toast('End the lesson to trace a stream');return}
+  if(guided()){toast('Close the lesson or challenge to trace a stream');return}
   if(pinned===index){clearPin();return}
   if(selectedId>=0)closeCard();
   if(tab>=0)setTab(-1);
@@ -2895,7 +3013,7 @@ function pinStream(index){
     const prod=selectedProduct();
     if(prod>=2)levels[30+prod]=1;
   }
-  sound.cue('route');plant?.inspectRoute(levels);streamKey();coordinateSelection();
+  sound.cue('route');plant?.inspectRoute(levels);plant?.frameRoute(levels);streamKey();coordinateSelection();
 }
 function showChange(from,to,start){
   const tempo=lessonIndex>=0&&!reducedMotion?3:1;
@@ -2911,6 +3029,7 @@ function showChange(from,to,start){
     [from.raw,from.variable,from.fixed,from.margin].forEach((v,i)=>{
       if(Math.abs(v-[to.raw,to.variable,to.fixed,to.margin][i])>1e-5)changed.push(i+8);
     });
+    if(changed.length)sound.cue('arrive');
     for(const j of changed){
       const g=$('water').querySelector('[data-w="'+j+'"]');
       if(g&&!reducedMotion)g.classList.add('arrived');
@@ -2923,13 +3042,31 @@ const nums=[0,1,2,3,4].map(n=>new Intl.NumberFormat('en-US',{maximumFractionDigi
 const fmt=(x,n=0)=>nums[n].format(Math.abs(x)<.5*10**-n?0:x);
 const kusd=x=>(x<0?'−':'')+'$'+fmt(Math.abs(x)/1000,1)+'k/h';
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-let state=Model.defaults(),result=Model.solve(state),us=false,plant,transition=null,tab=-1,selectedId=-1,tourIndex=-1,tourTimer,paused=false,lessonIndex=-1,lens='mass',basis='ethylene';
+let state=Model.defaults(),result=Model.solve(state),us=false,plant,transition=null,tab=-1,selectedId=-1,tourIndex=-1,tourTimer,paused=false,lessonIndex=-1,lens='mass',basis='ethylene',challenge=null;
+// A lesson or a challenge owns the card while it runs.
+function guided(){return lessonIndex>=0||challenge!==null}
 streamKey();
 const unit=()=>Model.display(3,us).unit, val=x=>x*Model.display(3,us).k;
 const money=(x,n=2)=>us?fmt(val(x),n)+'¢':(x<0?'−':'')+'$'+fmt(Math.abs(x),n);
 const mm=x=>(x<0?'−':'')+'$'+fmt(Math.abs(x),1)+'mm';
 const active=(el,on)=>{el.classList.toggle('on',on);el.setAttribute('aria-pressed',on)};
 const hideTip=()=>$('tooltip').hidden=true;
+/* Glossary: a dotted word opens its meaning on tap, click or Enter. */
+const glossary={kta:'Thousand tonnes a year. 1,500 kta is 1.5 million tonnes.',
+  'wt%':'Percent by weight: kilograms of this product from every 100 kg of feed.',
+  'P/E':'Tonnes of propylene made for each tonne of ethylene. It rises on heavier feeds and at low severity.',
+  pygas:'Pyrolysis gasoline: the liquid by-product, rich in benzene and other aromatics.',
+  '$mm':'Millions of US dollars.'};
+const term=(key,text=key)=>'<button type="button" class="term" data-term="'+key+'" aria-label="What does '+text+' mean?">'+text+'</button>';
+document.addEventListener('click',e=>{
+  const word=e.target.closest?.('.term');if(!word)return;
+  e.preventDefault();
+  const box=word.getBoundingClientRect(),tip=$('tooltip');
+  tip.innerHTML='<b>'+esc(word.dataset.term)+'</b><br>'+glossary[word.dataset.term];tip.hidden=false;
+  tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,box.left))+'px';
+  tip.style.top=(box.bottom+6+tip.offsetHeight>innerHeight?box.top-tip.offsetHeight-6:box.bottom+6)+'px';
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.term'))hideTip()},true);
 function tooltip(e,html){
   const t=$('tooltip');t.innerHTML=html;t.hidden=false;
   t.style.left=Math.min(innerWidth-t.offsetWidth-8,e.clientX+14)+'px';t.style.top=Math.min(innerHeight-t.offsetHeight-9,e.clientY+13)+'px';
@@ -2956,7 +3093,7 @@ function syncBase(){
   const byFeed=state.mode==='feed',cap=$('capacity');
   cap.max=byFeed?6500:2000;cap.step=byFeed?25:10;cap.value=byFeed?state.feedCap:state.capacity;paint(cap);
   $('capLabel').textContent=byFeed?'Feed intake':'Ethylene capacity';
-  $('capMax').textContent=byFeed?'6,500 kta':'2,000 kta';
+  $('capMax').innerHTML=(byFeed?'6,500 ':'2,000 ')+term('kta');
   all('#modeSeg button').forEach(b=>active(b,b.dataset.mode===state.mode));
   $('utilRead').textContent=state.util+'%';
   $('shares').innerHTML='<span>'+Model.feeds[state.a]+' '+(100-state.mix)+'%</span><span>'+Model.feeds[state.b]+' '+state.mix+'%</span>';
@@ -2965,14 +3102,16 @@ function syncBase(){
 }
 function prices(){
   active($('us'),us);active($('metric'),!us);
-  $('prices').innerHTML='';$('costs').innerHTML='';
+  $('prices').innerHTML='';$('costs').innerHTML='';priceMarks.length=0;
   Model.names.forEach((name,i)=>{
     const host=$(i<10?'prices':'costs'),{k,unit:u}=Model.display(i,us);
     if([0,3,9,10,11,13].includes(i))host.insertAdjacentHTML('beforeend','<div class="eyebrow">'+({0:'Feedstocks',3:'Products',9:'Gas · values offgas and furnace fuel',10:'Charged at the gas price',11:'Per ton of feed',13:'Per year, at any output'})[i].replace('ton',us?'lb':'ton')+'</div>');
     const el=document.createElement('div');el.className='price';
     const color=i<3?colors.feed:i<9?colors[i-1]:colors[1];
-    el.innerHTML='<div class="between"><label class="key" for="p'+i+'">'+(i<10?dot(color):'')+name+'</label><div class="cluster"><small>'+u+'</small><input type="number" min="0" step="any" id="p'+i+'" aria-label="'+name+' '+u+'"></div></div><input type="range" min="0" step="any" aria-label="'+name+' slider">';
+    el.innerHTML='<div class="between"><label class="key" for="p'+i+'">'+(i<10?dot(color):'')+(i===7?term('pygas',name):name)+'</label><div class="cluster"><small>'+u+'</small><input type="number" min="0" step="any" id="p'+i+'" aria-label="'+name+' '+u+'"></div></div><div class="sliderBox"><input type="range" min="0" step="any" aria-label="'+name+' slider"><i class="mark zero" aria-hidden="true" hidden></i>'+(i<3?'<i class="mark parity" aria-hidden="true" hidden></i>':'')+'</div>';
     host.append(el);const [num,slider]=el.querySelectorAll('input');
+    priceMarks[i]={slider,zero:el.querySelector('.zero'),parity:el.querySelector('.parity')};
+    el.querySelectorAll('.mark').forEach(mark=>mark.onclick=()=>toast(mark.dataset.note));
     function set(){
       const x=state.prices[i]*k;
       num.value=+x.toFixed(us?3:2);slider.max=Math.max(Model.maxima[i]*k,x);slider.value=x;paint(slider);
@@ -2989,7 +3128,78 @@ function prices(){
 }
 function recalc(geometry=true){
   result=Model.solve(state,transition?result.w:undefined);
-  if(geometry)plant?.update();renderUI();
+  if(geometry)plant?.update();renderUI();changed();
+}
+/* Every change to the model is named once it settles, so it is never
+   mistaken for a camera or inspection action. */
+let lastNoted=null,noteTimer,chipTimer;
+const feedLabel=s=>Model.weights(s).map((w,j)=>w?Model.feeds[j]+(w<1?' '+Math.round(w*100)+'%':''):'').filter(Boolean).join(' / ');
+function describeChange(a,b){
+  const out=[],sev=v=>v===0?'base':(v>0?'+':'')+v+'%';
+  if(feedLabel(a)!==feedLabel(b))out.push('Feed: '+feedLabel(a)+' to '+feedLabel(b));
+  if(a.severity!==b.severity)out.push('Severity: '+sev(a.severity)+' to '+sev(b.severity));
+  if(a.mode!==b.mode)out.push('Plant basis: fixed '+b.mode);
+  else if(b.mode==='ethylene'&&a.capacity!==b.capacity)out.push('Capacity: '+fmt(a.capacity)+' to '+fmt(b.capacity)+' kta');
+  else if(b.mode==='feed'&&a.feedCap!==b.feedCap)out.push('Feed intake: '+fmt(a.feedCap)+' to '+fmt(b.feedCap)+' kta');
+  if(a.util!==b.util)out.push('Utilisation: '+a.util+'% to '+b.util+'%');
+  const moved=Model.names.map((_,i)=>i).filter(i=>Math.abs(a.prices[i]-b.prices[i])>1e-9);
+  if(moved.length===1){
+    const i=moved[0],u=Model.display(i,us);
+    out.push(Model.names[i]+': '+fmt(a.prices[i]*u.k,2)+' to '+fmt(b.prices[i]*u.k,2)+' '+u.unit);
+  }else if(moved.length>1)out.push(moved.length+' prices and costs changed');
+  if(JSON.stringify(a.yields)!==JSON.stringify(b.yields))out.push('Yields edited');
+  return out;
+}
+function changed(){
+  clearTimeout(noteTimer);
+  noteTimer=setTimeout(()=>{
+    const notes=lastNoted?describeChange(lastNoted,state):[];
+    lastNoted=structuredClone(state);
+    if(!notes.length)return;
+    const text=notes.length>2?notes.slice(0,2).join(' · ')+' · and '+(notes.length-2)+' more':notes.join(' · ');
+    if(innerWidth>880){
+      const chip=$('changeChip');chip.textContent=text;chip.title=text;chip.hidden=false;
+      clearTimeout(chipTimer);chipTimer=setTimeout(()=>chip.hidden=true,6000);
+    }else if($('toast').hidden||!$('toast').querySelector('button'))toast(text);
+  },700);
+}
+/* Breakevens. Cash margin is linear in every input, so one extra solve
+   gives each slope and the value at which margin reaches zero. */
+const priceMarks=[];
+function breakevens(){
+  const base=result.margin;
+  return Model.names.map((name,i)=>{
+    const p=state.prices[i],step=Math.max(1e-4,Math.abs(p)*.01);
+    const slope=(Model.solve({...state,prices:state.prices.map((v,j)=>j===i?v+step:v)},result.w).margin-base)/step;
+    const zero=Math.abs(slope)>1e-9?p-base/slope:null;
+    return {i,name,slope,zero:zero!==null&&zero>=0?zero:null};
+  });
+}
+// The price of each feed at which the best of the other two earns as much a year.
+function parities(){
+  const pure=[0,1,2].map(i=>Model.solve(state,[0,1,2].map(j=>+(j===i))));
+  return pure.map((r,i)=>{
+    const best=pure.filter((_,j)=>j!==i).reduce((a,b)=>a.annual>=b.annual?a:b);
+    const price=state.prices[i]+(r.annual-best.annual)*1e6/(r.tons/r.y[2]);
+    return {i,rival:pure.indexOf(best),price:price>=0?price:null};
+  });
+}
+const shown=(i,v)=>fmt(v*Model.display(i,us).k,2)+' '+Model.display(i,us).unit;
+function placeMarks(){
+  if(!priceMarks.length)return;
+  const zero=breakevens(),par=parities();
+  const put=(mark,slider,i,value,note)=>{
+    if(!mark)return;
+    const at=value===null?-1:value*Model.display(i,us).k/+slider.max;
+    mark.hidden=!(at>=0&&at<=1);
+    if(mark.hidden)return;
+    mark.style.left='calc('+(100*at).toFixed(2)+'% + '+(6-12*at).toFixed(2)+'px)';
+    mark.title=mark.dataset.note=note;
+  };
+  priceMarks.forEach(({slider,zero:z,parity:p},i)=>{
+    put(z,slider,i,zero[i].zero,zero[i].zero===null?'':'Cash margin is zero when '+Model.names[i].toLowerCase()+' is '+shown(i,zero[i].zero));
+    if(i<3)put(p,slider,i,par[i].price,par[i].price===null?'':Model.feeds[par[i].rival]+' earns as much when '+Model.names[i].toLowerCase()+' is '+shown(i,par[i].price));
+  });
 }
 $('quickFeed').onchange=e=>{
   if(e.target.value==='blend'){
@@ -3003,6 +3213,7 @@ function changeFeed(a,keep=false){
   state.a=a;if(!keep)state.blend=false;
   syncBase();
   const target=Model.solve(state),start=performance.now();
+  changed();
   if(result.w.every((v,i)=>Math.abs(v-target.w[i])<1e-8)){transition=null;return}
   const delta=target.w.map((v,i)=>v-result.w[i]);
   sound.cue('feed',delta.indexOf(Math.max(...delta)));showChange(result,target,start);
@@ -3050,7 +3261,7 @@ function renderUI(){
   $('quickMargin').textContent=money(r.margin)+(us?' / lb':' / t');
   $('quickMargin').classList.toggle('negative',r.margin<0);
   $('editMargin').innerHTML='<small>Cash margin</small>'+compactValue;
-  $('ratio').textContent='P/E '+fmt(r.ratio,3);
+  $('ratio').innerHTML=term('P/E')+' '+fmt(r.ratio,3);
   $('fresh').textContent=fmt(r.feed,1)+' t/h';
   const ok=r.error<.001;
   $('balance').classList.toggle('negative',!ok);
@@ -3072,7 +3283,8 @@ function renderUI(){
   $('water').innerHTML=waterfall();
   ledger();
   if(tab>=0)analysis();
-  if(selectedId>=0){streams();if($('unitText'))$('unitText').textContent=unitText(selectedId)}
+  if(selectedId>=0){streams();if($('unitText'))$('unitText').textContent=unitText(selectedId);if(selectedId===1&&$('unitExtra'))$('unitExtra').innerHTML=unitExtra(1)}
+  placeMarks();challengeTick();
   if(pinned!==null){updatePin();coordinateSelection()}
 }
 function steps(){
@@ -3121,7 +3333,7 @@ all('[data-tab]').forEach((btn,j)=>btn.onclick=()=>setTab(j));
 $('closeDrawer').onclick=()=>setTab(-1);
 function analysis(){
   const r=result,u=unit(),out=$('analysis');
-  $('drawerTitle').textContent=['Mass balance','Compare feedstocks','Sensitivity'][tab];
+  $('drawerTitle').textContent=['Mass balance','Compare feedstocks','Sensitivity','Challenges'][tab];
   if(tab===0){
     $('drawerSub').textContent='Fresh feed to products · t/h · internal recycle excluded · '+fmt(100*Model.sum(r.q)/r.feed,2)+'% recovered';
     const w=Math.max(520,Math.min(950,out.clientWidth)),left=140,right=w-180,mid=(left+right)/2;
@@ -3143,14 +3355,20 @@ function analysis(){
     $('drawerSub').textContent='Pure feeds · '+(state.mode==='feed'?fmt(state.feedCap)+' kta feed intake':fmt(state.capacity)+' kta ethylene')+(state.util<100?' · '+state.util+'% utilisation':'')+' · current severity, prices and costs';
     const rows=[['Ethylene yield',r=>fmt(r.y[2]*100,2)+'%'],['Fresh feed',r=>fmt(r.feed,1)+' t/h'],['Ethylene made',r=>fmt(r.tons/1000)+' kta'],['Feed cost',r=>money(r.raw)],['Co-product credit',r=>money(r.credit)],['Net cost / breakeven',r=>money(r.net)],['Margin / feed',r=>money(r.perFeed)],['Margin / ethylene',r=>money(r.margin)],['Annual margin',r=>mm(r.annual)]];
     out.innerHTML='<table><thead><tr><th>'+u+' unless stated</th>'+Model.feeds.map(f=>'<th>'+f+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([title,fn],j)=>'<tr><td>'+title+'</td>'+cases.map(r=>'<td class="'+((j===6||j===7)&&r.margin===Math.max(...cases.map(c=>c.margin))||j===8&&r.annual===Math.max(...cases.map(c=>c.annual))?'accent':'')+'">'+fn(r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-  }else{
+  }else if(tab===2){
     const data=Model.sensitivity(state,r.w),scale=Math.max(.00001,...data.map(d=>Math.abs(d.hi)));
     $('drawerSub').textContent='Change in cash margin ('+u+' ethylene) when one input moves 20% · base '+money(r.margin);
     out.innerHTML='<div class="tornado"><b>Input</b><div class="row" style="justify-content:center">'+dot('#7aaeff')+' −20% '+dot('#ffc46a')+' +20%</div><b>At +20%</b>'+data.map(d=>{
       const half=Math.abs(d.hi)/scale*50,c=d.hi>0?['#7aaeff','#ffc46a']:['#ffc46a','#7aaeff'];
       const x=val(d.hi);
       return '<div>'+d.name+'</div><div class="wings"><i style="right:50%;width:'+half+'%;background:'+c[0]+'"></i><i style="left:50%;width:'+half+'%;background:'+c[1]+'"></i></div><div>'+(x>0?'+':x<0?'−':'')+fmt(Math.abs(x),2)+'</div>';
-    }).join('')+'</div>';
+    }).join('')+'</div>'+heatMap()+breakevenTable();
+    $('mapX').onchange=e=>{mapX=+e.target.value;analysis()};
+    $('mapY').onchange=e=>{mapY=+e.target.value;analysis()};
+  }else{
+    $('drawerSub').textContent='Four short commercial problems. Each starts from the default case and puts your inputs back afterwards.';
+    out.innerHTML='<div class="quests">'+challenges.map((c,i)=>'<button class="border" data-quest="'+i+'"><b>'+c.title+'</b><span>'+c.blurb+'</span><small>'+c.aim+'</small></button>').join('')+'</div>';
+    all('[data-quest]').forEach(b=>b.onclick=()=>startChallenge(+b.dataset.quest));
   }
 }
 const modal=$('modal');
@@ -3179,20 +3397,77 @@ $('assume').onclick=()=>{
   $('restoreY').onclick=()=>{Model.defaults().yields.forEach((r,i)=>r.forEach((v,j)=>$('y'+i+j).value=v));read()};
   $('applyY').onclick=()=>{state.yields=read();modal.close();recalc();toast('Yield assumptions updated')};
 };
+/* A case is untrusted when it comes from storage or from a link. Rebuild it
+   field by field and reject anything outside the ranges the controls allow. */
+function cleanCase(raw){
+  try{
+    const d=Model.defaults(),ok=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi;
+    const s={a:raw.a,b:raw.b,blend:raw.blend===true,mix:raw.mix,severity:raw.severity,capacity:raw.capacity,
+      mode:raw.mode==='feed'?'feed':'ethylene',feedCap:raw.feedCap??d.feedCap,util:raw.util??100,prices:raw.prices,yields:raw.yields};
+    if(![0,1,2].includes(s.a)||![0,1,2].includes(s.b)||s.a===s.b)return null;
+    if(!ok(s.mix,0,100)||!ok(s.severity,-100,100)||!ok(s.capacity,500,2000)||!ok(s.feedCap,500,6500)||!ok(s.util,50,100))return null;
+    if(!Array.isArray(s.prices)||s.prices.length!==d.prices.length||!s.prices.every(v=>ok(v,0,1e7)))return null;
+    if(!Array.isArray(s.yields)||s.yields.length!==3)return null;
+    if(!s.yields.every(row=>Array.isArray(row)&&row.length===8&&row.every(v=>ok(v,0,100))&&Math.abs(Model.sum(row)-100)<1e-6&&row[2]>0))return null;
+    return {...s,prices:[...s.prices],yields:s.yields.map(row=>[...row])};
+  }catch{return null}
+}
 const saves=[];
+try{
+  for(const item of JSON.parse(localStorage.getItem('flux.cases.v1'))||[]){
+    const s=cleanCase(item?.s);
+    if(s&&typeof item.name==='string')saves.push({name:item.name.slice(0,52),s});
+  }
+}catch{} // Storage can be unavailable. Cases then last for the session only.
+const keepCases=()=>{try{localStorage.setItem('flux.cases.v1',JSON.stringify(saves))}catch{}};
+// A link carries the whole case in its fragment, so nothing is sent to a server.
+const caseLink=s=>location.href.split('#')[0]+'#case='+btoa(JSON.stringify(s)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+function caseFromLink(){
+  const found=/^#case=([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if(!found)return undefined;
+  try{return cleanCase(JSON.parse(atob(found[1].replaceAll('-','+').replaceAll('_','/'))))}catch{return null}
+}
+function caseTable(){
+  const pick=v=>v==='now'?state:v==='base'?Model.defaults():saves[+v]?.s;
+  const A=pick($('caseA').value),B=pick($('caseB').value);
+  if(!A||!B)return;
+  const a=Model.solve(A),b=Model.solve(B),gap=v=>(v>0?'+':'')+money(v);
+  const rows=[['Feed',feedLabel(A),feedLabel(B),''],['Ethylene made',fmt(a.tons/1000)+' kta',fmt(b.tons/1000)+' kta',''],
+    ['Fresh feed',fmt(a.feed,1)+' t/h',fmt(b.feed,1)+' t/h',''],
+    ['Margin / ethylene',money(a.margin),money(b.margin),gap(b.margin-a.margin)],['Margin / feed',money(a.perFeed),money(b.perFeed),gap(b.perFeed-a.perFeed)],
+    ['Co-product credit',money(a.credit),money(b.credit),gap(b.credit-a.credit)],['Net cash cost',money(a.net),money(b.net),gap(b.net-a.net)],
+    ['Annual margin',mm(a.annual),mm(b.annual),(b.annual>a.annual?'+':'')+mm(b.annual-a.annual)]];
+  const differ=[...Model.names.filter((_,i)=>Math.abs(A.prices[i]-B.prices[i])>1e-9),
+    ...[A.severity!==B.severity&&'severity',A.util!==B.util&&'utilisation',A.mode!==B.mode&&'plant basis',
+      (A.mode==='feed'?A.feedCap:A.capacity)!==(B.mode==='feed'?B.feedCap:B.capacity)&&'plant size',
+      JSON.stringify(A.yields)!==JSON.stringify(B.yields)&&'yields'].filter(Boolean)];
+  $('caseTable').innerHTML='<table><thead><tr><th>'+unit()+' unless stated</th><th>A</th><th>B</th><th>B less A</th></tr></thead><tbody>'+
+    rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="note">'+
+    (differ.length?'Inputs that differ: '+differ.join(', ')+'.':'The two cases have the same inputs, apart from any feed choice shown.')+'</p>';
+}
 function scenarios(){
-  dialog('Scenarios','<p>Save the current feed, settings, yields, prices and costs for this session.</p><form class="row" id="saveForm"><input aria-label="Scenario name" id="saveName" class="fill" maxlength="52" required placeholder="Scenario name"><button class="primary">Save case</button></form><div id="saved"></div>');
+  dialog('Scenarios','<p>Save the current feed, settings, yields, prices and costs. Saved cases are kept in this browser.</p><form class="row" id="saveForm"><input aria-label="Scenario name" id="saveName" class="fill" maxlength="52" required placeholder="Scenario name"><button class="primary">Save case</button></form><div id="saved"></div>'+
+    '<div class="eyebrow">Share</div><button class="border" id="copyLink">'+icon('layers')+'Copy a link to the current case</button><input id="shareLink" readonly hidden aria-label="Link to this case">'+
+    '<div class="eyebrow">Compare two cases</div><div class="row"><select id="caseA" aria-label="Case A"></select><span class="muted">against</span><select id="caseB" aria-label="Case B"></select></div><div id="caseTable"></div>');
+  const choices='<option value="now">Current inputs</option><option value="base">Default case</option>'+saves.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+'</option>').join('');
+  $('caseA').innerHTML=$('caseB').innerHTML=choices;$('caseB').value=saves.length?'0':'base';
+  $('caseA').onchange=$('caseB').onchange=caseTable;caseTable();
+  $('copyLink').onclick=()=>{
+    const link=caseLink(state),field=$('shareLink');
+    field.hidden=false;field.value=link;field.select();
+    Promise.resolve(navigator.clipboard?.writeText(link)).then(()=>toast('Link copied'),()=>toast('Copy the link from the box'));
+  };
   $('saved').innerHTML=saves.length?saves.map(({name,s},i)=>'<div class="between" style="border-top:1px solid var(--edge);margin-top:14px;padding-top:14px"><div class="fill" style="overflow-wrap:anywhere"><b>'+esc(name)+'</b><br><small>'+Model.weights(s).map((w,j)=>w?Model.feeds[j]+' '+Math.round(w*100)+'%':'').filter(Boolean).join(' / ')+' · '+(s.mode==='feed'?fmt(s.feedCap)+' kta feed':fmt(s.capacity)+' kta')+' · '+mm(Model.solve(s).annual)+'</small></div><button class="border" data-load="'+i+'">Load</button><button class="iconbtn" title="Remove case" aria-label="Remove case" data-delete="'+i+'">'+icon('close')+'</button></div>').join(''):'<p style="padding:26px 0;text-align:center">No saved cases yet.</p>';
   $('saveForm').onsubmit=e=>{
     e.preventDefault();const name=$('saveName').value.trim();if(!name){$('saveName').value='';$('saveName').reportValidity();return;}
-    saves.unshift({name,s:structuredClone(state)});sound.cue('save');scenarios();
+    saves.unshift({name,s:structuredClone(state)});keepCases();sound.cue('save');scenarios();
   };
   all('[data-load]').forEach(el=>el.onclick=()=>{const entry=saves[+el.dataset.load];load(entry.s);sound.cue('save');modal.close();toast('Scenario loaded')});
-  all('[data-delete]').forEach(el=>el.onclick=()=>{saves.splice(+el.dataset.delete,1);scenarios()});
+  all('[data-delete]').forEach(el=>el.onclick=()=>{saves.splice(+el.dataset.delete,1);keepCases();scenarios()});
 }
 $('scenario').onclick=scenarios;
 let flows=true,labels=true;
-$('flowBtn').onclick=()=>{flows=!flows;active($('flowBtn'),flows);plant?.flows(flows);const busy=selectedId>=0||lessonIndex>=0;$('legend').hidden=!flows||busy;$('help').hidden=busy||(flows&&fullLegend)};
+$('flowBtn').onclick=()=>{flows=!flows;active($('flowBtn'),flows);plant?.flows(flows);const busy=selectedId>=0||guided();$('legend').hidden=!flows||busy;$('help').hidden=busy||(flows&&fullLegend)};
 $('labels').onclick=()=>{labels=!labels;active($('labels'),labels);plant?.labels(labels)};
 function cameraMenu(open){
   $('views').hidden=!open;$('camera').setAttribute('aria-expanded',open);
@@ -3224,7 +3499,7 @@ for(const id of ['left','right']){
 function closeSheets(){for(const id of ['left','right'])$(id).classList.remove('show')}
 function openSheet(id){
   if(id==='streams'){
-    if(lessonIndex>=0)return toast('End the lesson to browse streams');
+    if(guided())return toast('Close the lesson or challenge to browse streams');
     closeSheets();if(selectedId>=0)closeCard();if(!flows)$('flowBtn').click();
     clearPin();fullLegend=true;streamKey();return;
   }
@@ -3256,15 +3531,15 @@ function streams(){
 
 const cap=text=>'<small class="cap">'+text+'</small>';
 function tourButton(){
-  const on=tourIndex>=0||lessonIndex>=0;
-  active($('tour'),on);$('tour').setAttribute('aria-label',on?(lessonIndex>=0?'End lesson':'End tour'):'Start lesson');
+  const on=tourIndex>=0||guided();
+  active($('tour'),on);$('tour').setAttribute('aria-label',on?(challenge?'End challenge':lessonIndex>=0?'End lesson':'End tour'):'Start lesson');
   $('tour').innerHTML=on?icon('close')+'End'+cap('End'):icon('play')+'Lesson'+cap('Lesson');
 }
 function stopTour(){clearTimeout(tourTimer);tourIndex=-1;paused=false;tourButton()}
 function closeCard(){
   clearPin();
   stopTour();$('stage').classList.remove('inspecting');selectedId=-1;$('card').hidden=true;$('legend').hidden=!flows;$('help').hidden=flows&&fullLegend;plant?.focus(-1,false);
-  if(lessonIndex>=0)renderLesson(false);
+  if(lessonIndex>=0)renderLesson(false);else if(challenge)renderChallenge();
 }
 function selectUnit(id,touring=false){
   clearPin();
@@ -3277,10 +3552,10 @@ function selectUnit(id,touring=false){
   $('card').hidden=false;
   const actions=touring?'<button class="border" id="prev">Back</button><button id="pause"'+(reducedMotion?' hidden':'')+'>'+(paused?'Resume':'Pause')+'</button><button id="next">'+(id===Model.units.length-1?'Finish':'Next')+'</button>':'<button class="border" id="focus">'+icon('cube')+'Focus unit</button>';
   $('card').innerHTML='<div class="between cardTitle"><div><small class="accent">'+(touring?'TOUR · '+(id+1)+' / '+Model.units.length:'UNIT '+String(id+1).padStart(2,'0'))+'</small><h2>'+name+'</h2></div><button class="iconbtn" id="unitInfo" aria-label="Unit details and all streams" title="Unit details and all streams">'+icon('info')+'</button><button class="iconbtn" id="closeCard" aria-label="Close unit">'+icon('close')+'</button></div>'+
-    '<div id="mainPair" aria-label="Largest streams"></div>'+levels+'<div class="cardBody" tabindex="0"><p id="unitText"></p><div class="fullNotes"><small>Typical · '+typical+'</small><div class="streams" id="streams"></div></div><button id="unitMore">All streams & conditions'+icon('expand')+'</button></div>'+
+    '<div id="mainPair" aria-label="Largest streams"></div>'+levels+'<div class="cardBody" tabindex="0"><p id="unitText"></p><div class="fullNotes"><div id="unitExtra">'+unitExtra(id)+'</div><small>Typical · '+typical+'</small><div class="streams" id="streams"></div></div><button id="unitMore">All streams & conditions'+icon('expand')+'</button></div>'+
     '<div class="between cardActions">'+actions+'</div>';
   $('unitInfo').onclick=$('unitMore').onclick=()=>{
-    dialog(name,'<div class="eyebrow">In plain words</div><p>'+unitText(id,'plain')+'</p><div class="eyebrow">For engineers</div><p>'+unitText(id,'engineer')+'</p><p>Typical · '+typical+'</p><div class="eyebrow">For the margin</div><p>'+unitText(id,'trader')+'</p><div class="streams" id="flowDetail">'+$('streams').innerHTML+'</div>');
+    dialog(name,'<div class="eyebrow">In plain words</div><p>'+unitText(id,'plain')+'</p>'+unitExtra(id,'b')+'<div class="eyebrow">For engineers</div><p>'+unitText(id,'engineer')+'</p><p>Typical · '+typical+'</p><div class="eyebrow">For the margin</div><p>'+unitText(id,'trader')+'</p><div class="streams" id="flowDetail">'+$('streams').innerHTML+'</div>');
   };
   const showDepth=()=>{
     $('unitText').textContent=unitText(id);
@@ -3311,8 +3586,8 @@ function tourStep(i,dir=1){
   if(i>=Model.units.length)return reset();
   tourIndex=i;if(reducedMotion)paused=true;tourButton();setTab(-1);selectUnit(i,true);schedule();
 }
-$('tour').onclick=()=>{if(lessonIndex>=0)return endLesson();if(tourIndex>=0)return reset();startLesson()};
-$('unitTour').onclick=()=>{cameraMenu(false);if(lessonIndex>=0)endLesson();tourStep(0)};
+$('tour').onclick=()=>{if(challenge)return endChallenge();if(lessonIndex>=0)return endLesson();if(tourIndex>=0)return reset();startLesson()};
+$('unitTour').onclick=()=>{cameraMenu(false);if(challenge)endChallenge();if(lessonIndex>=0)endLesson();tourStep(0)};
 /* ====================== Sound controls & lifecycle =====================
    No AudioContext or processing until explicitly turned on. Remember only
    the mix, not playback permission or the device's system volume. */
@@ -3451,7 +3726,7 @@ const sound=(()=>{
   }
   // Discrete actions only. Dragging a slider or orbiting never spams clicks.
   document.addEventListener('click',e=>{
-    if(e.target.closest?.('#flowBtn,#labels,#pause,#camera,#reset,#metric,#us,#views button,[data-tab],#mobL,#mobR,#closeCard,#lens,#basisSeg button,.sheetBar button,#replay'))cue('tap');
+    if(e.target.closest?.('#flowBtn,#labels,#pause,#camera,#reset,#metric,#us,#views button,[data-tab],#mobL,#mobR,#closeCard,#lens,#basisSeg button,.sheetBar button,#replay,[data-quest],#modeSeg button,.depthSeg button'))cue('tap');
   });
   refresh();return {follow,cue};
 })();
@@ -3461,7 +3736,7 @@ document.addEventListener('keydown',e=>{
   if(['1','2','3'].includes(e.key))changeFeed(+e.key-1);
   if(e.key.toLowerCase()==='t')$('tour').click();
   if(e.key.toLowerCase()==='l')$('lens').click();
-  if(e.key==='Escape'){if(tab>=0)setTab(-1);else if(pinned!==null||fullLegend)clearPin();else if(tourIndex>=0)reset();else if(lessonIndex>=0&&selectedId<0)endLesson();else closeCard();cameraMenu(false);all('aside').forEach(el=>el.classList.remove('show'))}
+  if(e.key==='Escape'){if(tab>=0)setTab(-1);else if(pinned!==null||fullLegend)clearPin();else if(tourIndex>=0)reset();else if(challenge&&selectedId<0)endChallenge();else if(lessonIndex>=0&&selectedId<0)endLesson();else closeCard();cameraMenu(false);all('aside').forEach(el=>el.classList.remove('show'))}
 });
 /* =================== Money lens and the hourly ledger ==================
    The lens changes pipe width from tons to dollars per hour. The strip
@@ -3509,6 +3784,149 @@ all('#basisSeg button').forEach(b=>b.onclick=()=>{basis=b.dataset.basis;renderUI
    model, so edited prices and yields flow into the text. The lesson only
    changes the feed and the lens, and puts both back when it ends. */
 let lessonPrior=null,lessonGuess=null;
+
+/* Two inputs at once: cash margin across a grid of two prices or costs. */
+let mapX=null,mapY=3; // slots on the two axes. Across defaults to the main feed.
+function heatMap(){
+  const main=result.w.indexOf(Math.max(...result.w)),yi=mapY,xi=(mapX??main)===yi?(yi===3?main:3):mapX??main;
+  const steps=[-30,-20,-10,0,10,20,30];
+  const at=(dx,dy)=>Model.solve({...state,prices:state.prices.map((p,j)=>j===xi?p*(1+dx/100):j===yi?p*(1+dy/100):p)},result.w).margin;
+  const grid=steps.map(dy=>steps.map(dx=>at(dx,dy))),peak=Math.max(1e-9,...grid.flat().map(Math.abs));
+  const shade=v=>{const k=Math.min(1,Math.abs(v)/peak);return v<0?'rgba(255,135,126,'+(.14+.5*k).toFixed(2)+')':'rgba(67,224,194,'+(.05+.42*k).toFixed(2)+')'};
+  const axis=(i,d)=>fmt(state.prices[i]*(1+d/100)*Model.display(i,us).k,Model.display(i,us).k<.9||i===10?1:0);
+  const menu=(id,chosen,other)=>'<select id="'+id+'" aria-label="'+(id==='mapX'?'Input across':'Input down')+'">'+Model.names.map((n,i)=>i===other?'':'<option value="'+i+'"'+(i===chosen?' selected':'')+'>'+n+'</option>').join('')+'</select>';
+  return '<div class="mapHead"><h3>Two inputs at once</h3><div class="row">'+menu('mapX',xi,yi)+'<span class="muted">across,</span>'+menu('mapY',yi,xi)+'<span class="muted">down</span></div></div>'+
+    '<div class="mapWrap"><table class="heat"><thead><tr><th></th>'+steps.map(d=>'<th>'+axis(xi,d)+'</th>').join('')+'</tr></thead><tbody>'+
+    steps.map((dy,row)=>[dy,grid[row]]).reverse().map(([dy,line])=>'<tr><th>'+axis(yi,dy)+'</th>'+line.map((v,col)=>'<td style="background:'+shade(v)+'"'+(dy===0&&steps[col]===0?' class="now"':'')+'>'+(v<0?'−':'')+fmt(Math.abs(val(v)),us?1:0)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+    '<p class="note">Cash margin in '+unit()+' ethylene. Each step is 10% of the current value, in '+Model.display(xi,us).unit+' across and '+Model.display(yi,us).unit+' down. Red cells lose money. The outlined cell is the current case.</p>';
+}
+function breakevenTable(){
+  const zero=breakevens(),par=parities();
+  return '<div class="mapHead"><h3>Breakeven values</h3><small>Where cash margin reaches zero, with everything else unchanged. The ticks under each slider show the same values.</small></div>'+
+    '<table><thead><tr><th>Input</th><th>Now</th><th>Margin is zero at</th><th>Another feed matches at</th></tr></thead><tbody>'+
+    zero.filter(z=>z.zero!==null||z.i<3).map(z=>'<tr><td>'+z.name+'</td><td>'+shown(z.i,state.prices[z.i])+'</td><td>'+(z.zero===null?'—':shown(z.i,z.zero))+'</td><td>'+
+      (z.i<3&&par[z.i].price!==null?shown(z.i,par[z.i].price)+' · '+Model.feeds[par[z.i].rival]:'—')+'</td></tr>').join('')+'</tbody></table>';
+}
+
+/* Unit extras: the furnace peephole and what each product becomes. */
+function peephole(tag='a'){
+  const r=result,T=r.edges[4].T,flame=10+5*state.severity/100;
+  const coil='M6 22H40V70H74V22H108V70H142V22H176V70H210V22H244V46H274';
+  return '<svg class="peep" viewBox="0 0 280 96" role="img" aria-label="Firebox cross-section. Coil outlet about '+degrees(T)+'.">'+
+    '<rect x="1" y="1" width="278" height="94" rx="6" fill="#1b1614" stroke="#4a3a33"/>'+
+    Array.from({length:9},(_,k)=>{const x=24+k*29;return '<path d="M'+(x-7)+' 90Q'+x+' '+(90-flame*2.2).toFixed(1)+' '+(x+7)+' 90Z" fill="#ff8a3c" opacity=".85"/><path d="M'+(x-3.5)+' 90Q'+x+' '+(90-flame*1.3).toFixed(1)+' '+(x+3.5)+' 90Z" fill="#ffd98a"/>'}).join('')+
+    '<defs><linearGradient id="coilHeat'+tag+'" x1="0" x2="1"><stop offset="0" stop-color="'+tempColor(60)+'"/><stop offset=".55" stop-color="'+tempColor(500)+'"/><stop offset="1" stop-color="'+tempColor(T)+'"/></linearGradient></defs>'+
+    '<path d="'+coil+'" fill="none" stroke="url(#coilHeat'+tag+')" stroke-width="6" stroke-linejoin="round"/>'+
+    '<path class="coilFlow" d="'+coil+'" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 9"/>'+
+    '<text x="8" y="13">feed + steam in</text><text x="273" y="38" text-anchor="end">'+degrees(T)+' out</text></svg>'+
+    '<div class="chips"><span class="key">'+dot(colors[2])+fmt(100*r.y[2],1)+'% ethylene</span><span class="key">'+dot(colors[3])+'P/E '+fmt(r.ratio,3)+'</span><span class="key">'+dot(colors.return)+fmt(100*r.recycleShare)+'% recycle in the coils</span></div>';
+}
+const uses=[[2,'bottle','Ethylene','Polyethylene: film, bottles and pipes'],[3,'car','Propylene','Polypropylene: bumpers, food tubs and fibres'],
+  [4,'tyre','Butadiene','Synthetic rubber: tyres and hoses'],[5,'pump','Other C4','Fuel components and plastics'],
+  [6,'cup','Pygas','Aromatics: foam, nylon and resins'],[7,'drop','Fuel oil','Carbon black and heavy fuel']];
+function unitExtra(id,tag){
+  if(id===1)return peephole(tag);
+  if(id===17)return '<div class="eyebrow">What it becomes</div><div class="shelf">'+uses.map(([i,glyph,name,text])=>'<div style="color:'+colors[i]+'">'+icon(glyph)+'<span><b>'+name+'</b>'+text+'</span></div>').join('')+'</div>';
+  return '';
+}
+
+/* ============================== Challenges =============================
+   Four commercial problems. Each starts from the default case, asks for an
+   estimate, lets the learner find the answer with the real controls, then
+   explains it. The learner's own inputs are put back afterwards. */
+const pureCase=i=>Model.solve(state,[0,1,2].map(j=>+(j===i)));
+const challenges=[
+  {title:'Ethane spike',blurb:'Raise the ethane price until another feed would earn more.',aim:'Feed intensity',
+   ask:'At what ethane price does another feed catch up?',guess:{slot:0},
+   task:'Open Inputs and raise the ethane price until another feed earns as much a year.',
+   answer:()=>parities()[0].price,
+   progress:()=>{const mine=pureCase(0),rival=[1,2].map(pureCase).reduce((a,b)=>a.annual>=b.annual?a:b);
+     return {line:'Ethane '+mm(mine.annual)+' a year · best other feed '+mm(rival.annual),done:mine.annual<=rival.annual}},
+   debrief:c=>{const p=parities()[0],e=pureCase(0);
+     return '<p>'+Model.feeds[p.rival]+' catches up when ethane reaches '+shown(0,c.answer)+'.</p><p>Each extra dollar on ethane costs only '+fmt(1/e.y[2],2)+' dollars per tonne of ethylene, because so little feed is needed. It takes a large rise to close the gap.</p>'}},
+  {title:'Thin ice',blurb:'On naphtha, find the feed price at which cash margin reaches zero.',aim:'Breakeven and leverage',
+   setup:s=>{s.a=2;s.b=0},ask:'At what naphtha price is the cash margin zero?',guess:{slot:2},
+   task:'Open Inputs and raise the naphtha price until the cash margin is gone.',
+   answer:()=>breakevens()[2].zero,
+   progress:()=>({line:'Naphtha '+shown(2,state.prices[2])+' · cash margin '+money(result.margin),done:result.margin<=.5}),
+   debrief:c=>{const n=pureCase(2),e=pureCase(0),start=Model.defaults().prices[2];
+     return '<p>The margin is gone at '+shown(2,c.answer)+', only '+fmt(100*(c.answer/start-1))+'% above where it started.</p><p>Naphtha needs '+fmt(1/n.y[2],2)+' t of feed per tonne of ethylene, so every dollar on feed takes '+fmt(1/n.y[2],2)+' dollars off the margin. Ethane would stay positive up to '+shown(0,state.prices[0]+e.margin*e.y[2])+'.</p>'}},
+  {title:'Propylene order',blurb:'Blend naphtha into ethane until the plant makes 40 t/h of propylene.',aim:'Product slate against margin',
+   setup:s=>{s.blend=true;s.a=0;s.b=2;s.mix=0},ask:'What share of naphtha will it take?',guess:{percent:true},
+   task:'Open Inputs and move the blend slider until propylene reaches 40 t/h.',
+   answer:()=>{for(let mix=0;mix<=100;mix++)if(Model.solve({...state,mix}).q[3]>=40)return mix;return null},
+   progress:()=>({line:'Propylene '+fmt(result.q[3],1)+' of 40 t/h · naphtha '+state.mix+'%',done:state.blend&&result.q[3]>=40}),
+   debrief:c=>{const at=Model.solve({...state,mix:c.answer}),pure=pureCase(0);
+     return '<p>It takes '+c.answer+'% naphtha.</p><p>Annual margin falls from '+mm(pure.annual)+' on ethane alone to '+mm(at.annual)+'. At these prices the order costs about '+mm(pure.annual-at.annual)+' a year, which is what the propylene would have to earn back.</p>'}},
+  {title:'Gas shock',blurb:'Natural gas gets dearer. One feed gains from it.',aim:'Fuel balance',
+   ask:'Which feed earns more when the gas price rises?',guess:{choice:true},
+   task:'Open Inputs and raise the natural gas price by at least half.',
+   answer:()=>{const base=[0,1,2].map(i=>pureCase(i).margin),up={...state,prices:state.prices.map((p,j)=>j===9?p*1.5:p)};
+     const gain=[0,1,2].map(i=>Model.solve(up,[0,1,2].map(j=>+(j===i))).margin-base[i]);return gain.indexOf(Math.max(...gain))},
+   progress:()=>({line:'Gas '+shown(9,state.prices[9])+' · needs '+shown(9,1.5*Model.defaults().prices[9]),done:state.prices[9]>=1.5*Model.defaults().prices[9]-1e-6}),
+   debrief:c=>{const before={...state,prices:state.prices.map((p,j)=>j===9?Model.defaults().prices[9]:p)};
+     const rows=[0,1,2].map(i=>{const w=[0,1,2].map(j=>+(j===i)),d=Model.solve(state,w).margin-Model.solve(before,w).margin;return '<tr><td>'+Model.feeds[i]+'</td><td>'+(d>0?'+':'')+money(d)+'</td></tr>'}).join('');
+     return '<p>'+Model.feeds[c.answer]+' gains.</p><table class="mini"><thead><tr><th>Change in margin per '+(us?'lb':'tonne')+' of ethylene</th><th></th></tr></thead><tbody>'+rows+'</tbody></table><p>It makes more fuel gas than its furnaces burn, so it sells the surplus at the higher price. The others must buy the difference.</p>'}}
+];
+function startChallenge(i){
+  if(lessonIndex>=0)endLesson();
+  if(challenge)endChallenge(true);
+  dismissWelcome();if(tourIndex>=0)stopTour();setTab(-1);closeSheets();
+  const c=challenges[i],fresh=Model.defaults();
+  c.setup?.(fresh);
+  challenge={i,step:0,guess:null,prior:structuredClone(state),priorLens:lens,answer:null};
+  if(lens!=='mass')setLens('mass');
+  load(fresh);lastNoted=structuredClone(state);
+  challenge.answer=c.answer();
+  tourButton();plant?.preset(0);renderChallenge();
+}
+function endChallenge(quiet){
+  if(!challenge)return;
+  const {prior,priorLens}=challenge;challenge=null;
+  $('goal').hidden=true;load(prior);lastNoted=structuredClone(state);
+  if(lens!==priorLens)setLens(priorLens);
+  $('card').classList.remove('lesson');closeCard();tourButton();
+  if(quiet!==true)toast('Your inputs are back');
+}
+function renderChallenge(){
+  const c=challenges[challenge.i],card=$('card'),step=challenge.step,g=c.guess;
+  card.onwheel=card.ontouchmove=null;card.classList.add('lesson');
+  $('stage').classList.add('inspecting','explored');$('legend').hidden=$('help').hidden=true;card.hidden=false;
+  $('goal').hidden=step!==1;
+  const unitName=g.slot!==undefined?Model.display(g.slot,us).unit:'%';
+  const said=challenge.guess===null?'':g.choice?Model.feeds[challenge.guess]:g.percent?challenge.guess+'%':shown(g.slot,challenge.guess);
+  const right=g.choice?challenge.guess===challenge.answer:challenge.guess!==null&&Math.abs(challenge.guess-challenge.answer)<=Math.max(.1*Math.abs(challenge.answer),g.percent?5:0);
+  const body=step===0?'<p>'+c.blurb+'</p><p><b>'+c.ask+'</b></p>'+(g.choice?
+      '<div class="guess">'+Model.feeds.map((f,j)=>'<button data-pick="'+j+'">'+f+'</button>').join('')+'</div>':
+      '<div class="guessRow"><input type="number" id="estimate" min="0" step="any" inputmode="decimal" aria-label="Your estimate in '+unitName+'"><span class="muted">'+unitName+'</span></div>'):
+    step===1?'<p>'+c.task+'</p><p class="live" id="questLine"></p><p class="note">You estimated '+said+'.</p>':
+    '<p><b>'+(right?'Well judged. ':'')+'</b>You estimated '+said+'.</p>'+c.debrief(challenge);
+  card.innerHTML='<div class="between cardTitle"><div><small class="accent">CHALLENGE · '+(challenge.i+1)+' / '+challenges.length+'</small><h2>'+c.title+'</h2></div>'+
+    '<button class="iconbtn" id="closeCard" aria-label="End challenge">'+icon('close')+'</button></div><div class="cardBody" tabindex="0">'+body+'</div>'+
+    '<div class="between cardActions"><button class="border" id="questList">All challenges</button>'+
+    (step===0&&!g.choice?'<button id="next" disabled>Lock it in</button>':step===1?'<button id="next">Open inputs</button>':step===2?'<button id="next">Done</button>':'')+'</div>';
+  $('closeCard').onclick=()=>endChallenge();
+  $('questList').onclick=()=>{endChallenge(true);setTab(3)};
+  const begin=value=>{challenge.guess=value;challenge.step=1;renderChallenge();challengeTick()};
+  card.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>begin(+el.dataset.pick));
+  if(step===0&&!g.choice){
+    const field=$('estimate'),valid=()=>field.value!==''&&Number.isFinite(field.valueAsNumber)&&field.valueAsNumber>=0;
+    field.oninput=()=>$('next').disabled=!valid();
+    field.onkeydown=e=>{if(e.key==='Enter'&&valid())$('next').click()};
+    $('next').onclick=()=>begin(g.percent?field.valueAsNumber:field.valueAsNumber/Model.display(g.slot,us).k);
+  }else if(step===1)$('next').onclick=()=>{if(innerWidth<=1050)openSheet('left');else if($('left').hidden)$('openL').click();$('left').scrollTop=0};
+  else if(step===2)$('next').onclick=()=>endChallenge();
+}
+// Called on every model update while a challenge is being worked.
+function challengeTick(){
+  if(!challenge||challenge.step!==1)return;
+  const state1=challenges[challenge.i].progress();
+  $('goal').textContent=state1.line;if($('questLine'))$('questLine').textContent=state1.line;
+  if(!state1.done||transition)return;
+  challenge.step=2;sound.cue('save');
+  if(innerWidth<=1050)closeSheets();
+  if(selectedId>=0)closeCard();else renderChallenge();
+}
 function lessonData(){
   const E=Model.solve(state,[1,0,0]),N=Model.solve(state,[0,0,1]),p=state.prices;
   const per=r=>({out:(p[3]+r.credit)*r.y[2],run:(r.variable+r.fixed)*r.y[2],m:r.perFeed,need:1/r.y[2]});
@@ -3557,7 +3975,7 @@ function enterBeat(){
   if(!ready){state.blend=false;changeFeed(b.feed)}
   plant?.preset(b.view);
   // A feed change already sends its own trace along every pipe that moved.
-  if(b.pulse&&ready)plant?.pulse(b.pulse,4,700);
+  if(b.pulse&&ready)runPulse(b.pulse,700);
   sound.cue('focus');
 }
 function renderLesson(move=true){
@@ -3574,7 +3992,7 @@ function renderLesson(move=true){
   $('prev').onclick=()=>lessonStep(i-1);
   if($('next'))$('next').onclick=()=>b.final?endLesson():lessonStep(i+1);
   if($('quiz'))$('quiz').onclick=quiz;
-  if($('replay'))$('replay').onclick=()=>plant?.pulse(b.pulse,4);
+  if($('replay'))$('replay').onclick=()=>runPulse(b.pulse,0);
   card.querySelectorAll('[data-guess]').forEach(el=>el.onclick=()=>{lessonGuess=el.dataset.guess;lessonStep(i+1)});
   if(move)enterBeat();
 }
@@ -3582,8 +4000,16 @@ function lessonStep(i){
   if(i<0||i>=lessonBeats.length)return;
   lessonIndex=i;renderLesson();
 }
+// Slow teaching trace. A run that ends in product storage is answered by a chime.
+let arriveTimer;
+function runPulse(ids,delay){
+  const ms=plant?.pulse(ids,4,delay);
+  clearTimeout(arriveTimer);
+  if(ms&&ids.includes(31))arriveTimer=setTimeout(()=>sound.cue('arrive'),ms);
+}
 function startLesson(){
-  dismissWelcome();closeCard();setTab(-1);closeSheets();cameraMenu(false);
+  if(challenge)endChallenge();
+  dismissWelcome();closeCard();setTab(-1);closeSheets();cameraMenu(false);plant?.story(true);
   lessonPrior={a:state.a,b:state.b,blend:state.blend,mix:state.mix,lens,left:innerWidth>1050&&!$('left').hidden};
   // Clear the inputs out of the way. The economics stay in view on desktop.
   if(lessonPrior.left)$('hideL').click();
@@ -3592,7 +4018,7 @@ function startLesson(){
 }
 function endLesson(){
   if(lessonIndex<0)return;
-  const p=lessonPrior;lessonIndex=-1;lessonPrior=null;
+  const p=lessonPrior;lessonIndex=-1;lessonPrior=null;clearTimeout(arriveTimer);plant?.story(false);
   if(lens!==p.lens)setLens(p.lens);
   if(state.a!==p.a||state.b!==p.b||state.blend!==p.blend||state.mix!==p.mix){
     state.b=p.b;state.blend=p.blend;state.mix=p.mix;changeFeed(p.a,true);
@@ -3621,10 +4047,15 @@ function dismissWelcome(){
   try{localStorage.setItem('flux.lesson.seen.v1','1')}catch{}
 }
 $('welcome').hidden=lessonSeen;
+// A shared link opens straight into its case.
+const sharedCase=caseFromLink();
+if(sharedCase){state=sharedCase;result=Model.solve(state)}
 $('startLesson').onclick=startLesson;
 $('skipLesson').onclick=dismissWelcome;
 
 syncBase();prices();renderUI();
+lastNoted=structuredClone(state);
+if(sharedCase)toast('Shared case loaded');else if(sharedCase===null)toast('That link does not hold a valid case');
 if(matchMedia('(pointer:coarse)').matches)$('help').textContent='Drag to orbit · Pinch to zoom · Two fingers to pan · Tap a unit';
 function animate(now){
   if(transition){
