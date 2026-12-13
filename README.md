@@ -1,33 +1,55 @@
 # Flux · Steam cracker
 
-An interactive 3D steam cracker with a live economics model, in one self-contained HTML file.
+Why can a plant sell more by-products and still earn less per tonne of ethylene? Switch a 3D steam cracker from ethane to naphtha and follow the change from the furnace to the cash margin.
 
-**Live: [flux-steam-cracker.vercel.app](https://flux-steam-cracker.vercel.app)**
+**[Open Flux](https://flux-steam-cracker.vercel.app)** · [GitHub Pages mirror](https://vekbat.github.io/flux-steam-cracker/) · [Run offline](#run-offline)
 
-Mirror on GitHub Pages: https://vekbat.github.io/flux-steam-cracker/
+[![Flux in the ethane case, with feed and price controls on the left, a labelled 3D plant in the middle and the product mix and margin waterfall on the right](docs/overview.png)](https://flux-steam-cracker.vercel.app)
 
-Every push to `main` redeploys both.
+## Try a feedstock switch
 
-## What it does
+For a guided first run, select **Lesson**. In five minutes you’ll follow one tonne of feed through the plant and predict what happens when the feed changes.
 
-- Shows an ethylene plant in 3D, with every pipe sized by the stream it carries.
-- Lets you switch feedstock between ethane, propane and naphtha, or blend them, and watch flows, product slate and cash margin respond.
-- Includes a five-minute lesson, "Follow one tonne", that explains why changing feedstock changes the margin.
-- Has three lenses on the same pipes: Mass, Money (dollars per hour) and Heat (representative temperature).
-- Can hold either ethylene output or feed intake fixed, with a utilisation slider and a yearly fixed cost.
-- Explains every unit at three levels: plain words, engineering, and what it means for the margin.
-- Has four commercial challenges, breakeven ticks on every price slider and a two-input heat map.
-- Saves cases in the browser, compares any two side by side, and shares a case as a link.
-- Offers mass balance, feedstock comparison and sensitivity views, in metric or US units.
+To explore on your own, start with the same output target for both cases.
 
-## Read this before using the numbers
+1. In **Inputs**, choose **Ethane** and **Fixed ethylene**. Check how much feed the plant needs for each tonne of ethylene.
+2. Switch to **Naphtha**. Look at the **Product slate** to see what else the plant can sell.
+3. Read the **Margin waterfall**. Do the extra sales cover the extra feed and processing costs?
+4. Choose **Fixed feed** and repeat. This time, watch how much ethylene the same amount of feed produces.
 
-This is an educational simulation. All prices, yields and costs are illustrative placeholders, not market data, and the simplified model does not predict the operation or profitability of any real plant.
+## Read the plant
 
-## Running it
+Drag to orbit, pinch or scroll to zoom, and select a unit to see what it does, how it works and how it affects the margin.
 
-Open `index.html` in a browser with WebGL. There is no build step and no backend.
+| View | What to follow |
+| --- | --- |
+| **Mass** | Trace material through the pipes. Open **Mass balance** to reconcile the products with fresh feed. |
+| **Money** | Follow dollars per hour and see which co-products contribute the most revenue. |
+| **Heat** | Follow representative temperatures from the furnaces through cooling and separation. |
 
-## Credits
+Use **Compare feedstocks** to bring propane into the comparison, or **Blend** to mix feeds. **Sensitivity** varies two inputs at once. The four **Challenges** include finding the naphtha price that brings cash margin to zero.
 
-3D rendering uses [three.js](https://threejs.org) r160, bundled in the file under the MIT license.
+Save cases in **Scenarios** to compare them side by side. Saved cases live in your browser. To share one, copy its link.
+
+> **Model limits**
+>
+> Prices, yields and costs are illustrative. Cash margin excludes construction, financing, freight and tax. Use Flux to explore how assumptions interact. It cannot predict the operation or profitability of a real plant.
+
+## Run offline
+
+Download the repository and open [`index.html`](index.html) in a WebGL-capable browser. The simulation, model and [three.js](https://threejs.org/) r160 renderer (MIT) are bundled in that single file. No server or build step is required.
+
+<details>
+<summary><strong>Check the model and touch controls</strong></summary>
+
+From the repository root, with Node.js 24 and npm installed, run the [simulation checks](.github/checks/flux.mjs).
+
+```sh
+npm ci --prefix .github/checks --ignore-scripts
+.github/checks/node_modules/.bin/playwright-core install chromium webkit
+node .github/checks/flux.mjs
+```
+
+Each browser checks 48 combinations of feed, capacity mode, utilisation and cracking severity. The tests verify mass balance, annual margin and price sensitivity, then change feeds at simulated portrait, landscape and desktop sizes.
+
+</details>
